@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <title>PocketDev Vault — Operations Console</title>
+  <style>
+    :root { --bg:#0f1116; --card:#181b22; --line:rgba(255,255,255,.1); --orange:#f25c05; --teal:#1abec2; --text:#f3f4f6; --muted:#9ca3af; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .login-card { width:100%; max-width:400px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,.5); }
+    .brand { font-size:1.3rem; font-weight:900; margin-bottom:6px; }
+    .brand b { color:var(--orange); }
+    label { display:block; font-size:.78rem; color:var(--muted); margin:12px 0 5px; font-weight:700; }
+    input, select { width:100%; background:#101218; border:1px solid var(--line); color:#fff; border-radius:10px; padding:10px 12px; font-size:.9rem; font-family:inherit; }
+    button { background:linear-gradient(180deg,#ff6e1a,var(--orange)); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:800; cursor:pointer; font-size:.86rem; }
+    button.teal { background:rgba(26,190,194,.16); border:1px solid rgba(26,190,194,.5); color:var(--teal); }
+    button.danger { background:rgba(239,68,68,.18); border:1px solid rgba(239,68,68,.55); color:#fca5a5; }
+    button.green { background:rgba(16,185,129,.2); border:1px solid rgba(16,185,129,.55); color:#6ee7b7; }
+    button.sm { padding:5px 10px; font-size:.75rem; border-radius:8px; }
+    #appShell { display:none; max-width:1440px; margin:0 auto; padding:18px; }
+    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:16px; }
+    .filter-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px; background:var(--card); padding:12px; border-radius:14px; border:1px solid var(--line); }
+    .preset-btn { background:#111319; border:1px solid var(--line); color:var(--muted); padding:6px 11px; border-radius:8px; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .preset-btn.active { background:rgba(242,92,5,.2); border-color:var(--orange); color:#fff; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .kpi small { color:var(--muted); font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; }
+    .kpi .val { font-size:1.55rem; font-weight:900; margin-top:4px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; margin-bottom:16px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; }
+    .panel h3 { margin:0 0 12px; font-size:1rem; color:var(--teal); display:flex; justify-content:space-between; align-items:center; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .tbl-wrap { overflow-x:auto; max-height:460px; overflow-y:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.82rem; }
+    th { position:sticky; top:0; background:#12141b; color:var(--teal); text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    td { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.06); vertical-align:top; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .b-ok { background:rgba(16,185,129,.16); color:#6ee7b7; }
+    .b-off { background:rgba(239,68,68,.18); color:#fca5a5; }
+    .b-warn { background:rgba(245,158,11,.18); color:#fcd34d; }
+    .b-polar { background:rgba(26,190,194,.16); color:#1abec2; }
+    .b-play { background:rgba(242,92,5,.18); color:#ff8b3d; }
+    .b-bank { background:rgba(167,139,250,.18); color:#c4b5fd; }
+    #toast { position:fixed; bottom:18px; right:18px; background:#111319; border:1px solid var(--teal); color:#fff; padding:10px 16px; border-radius:10px; display:none; z-index:99; font-size:.86rem; }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="loginWrap">
+    <form class="login-card" method="post" action="#" onsubmit="return handleAdminLogin(event)">
+      <div class="brand">🔐 pocket<b>dev</b> Vault</div>
+      <p style="color:var(--muted);font-size:.84rem;margin:0 0 14px;">Private Operations &amp; Analytics Console</p>
+      <label for="admUser">Username</label>
+      <input id="admUser" name="username" type="text" autocomplete="username" required placeholder="Admin username" />
+      <label for="admPass">Password</label>
+      <input id="admPass" name="password" type="password" autocomplete="current-password" required placeholder="Admin password" />
+      <div id="loginErr" style="color:#fca5a5;font-size:.8rem;margin-top:8px;"></div>
+      <button type="submit" style="width:100%;margin-top:16px;">Unlock Console</button>
+    </form>
+  </div>
+
+  <div id="appShell">
+    <header>
+      <div>
+        <div class="brand">⚡ pocket<b>dev</b> Super-Admin Console</div>
+        <div style="font-size:.78rem;color:var(--muted);">Default Model: <strong style="color:var(--teal)">gemini-4.0-hydrogen</strong> · Unindexed Private Panel</div>
+      </div>
+      <div class="row">
+        <button class="teal" onclick="loadAnalytics()">↻ Refresh Data</button>
+        <button class="danger" onclick="logoutAdmin()">Lock / Sign Out</button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <button class="preset-btn active" onclick="applyPreset('today', this)">Today</button>
+      <button class="preset-btn" onclick="applyPreset('yesterday', this)">Yesterday</button>
+      <button class="preset-btn" onclick="applyPreset('last7', this)">Last 7 Days</button>
+      <button class="preset-btn" onclick="applyPreset('thisMonth', this)">This Month</button>
+      <button class="preset-btn" onclick="applyPreset('prevMonth', this)">Previous Month</button>
+      <button class="preset-btn" onclick="applyPreset('thisYear', this)">This Year</button>
+      <button class="preset-btn" onclick="applyPreset('prevYear', this)">Previous Year</button>
+      <button class="preset-btn" onclick="applyPreset('all', this)">All Time</button>
+      <span style="color:var(--muted);font-size:.78rem;margin-left:6px;">Range:</span>
+      <input type="date" id="fromDate" style="width:auto;padding:6px 10px;font-size:.8rem" />
+      <input type="date" id="toDate" style="width:auto;padding:6px 10px;font-size:.8rem" />
+      <button class="sm teal" onclick="applyCustomRange()">Apply</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><small>Total Users</small><div class="val" id="kUsers">0</div></div>
+      <div class="kpi"><small>Total User Balances</small><div class="val" style="color:var(--orange)" id="kBal">$0.00</div></div>
+      <div class="kpi"><small>Period Prompts</small><div class="val" id="kPrompts">0</div></div>
+      <div class="kpi"><small>Period Used Balance</small><div class="val" style="color:var(--teal)" id="kSpent">$0.00</div></div>
+      <div class="kpi"><small>Play IAP Top-Ups</small><div class="val" id="kPlay">$0.00</div></div>
+      <div class="kpi"><small>Polar.sh Top-Ups</small><div class="val" id="kPolar">$0.00</div></div>
+      <div class="kpi"><small>Manual Bank Credits</small><div class="val" id="kBank">$0.00</div></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Manual Bank Payment Activation -->
+      <div class="panel">
+        <h3>🏦 Manual Bank Payment Activation</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="bankEmail" placeholder="User Email (from screenshot)…" style="flex:2;min-width:190px" />
+          <select id="bankDuration" style="flex:1;min-width:140px">
+            <option value="7">7 Days</option>
+            <option value="30" selected>30 Days (1 Month)</option>
+            <option value="90">90 Days (3 Months)</option>
+            <option value="180">180 Days (6 Months)</option>
+            <option value="365">365 Days (1 Year)</option>
+            <option value="36500">Lifetime</option>
+          </select>
+          <input id="bankCredit" type="number" step="0.01" placeholder="Credit $ (opt)" style="width:125px" />
+        </div>
+        <div class="row">
+          <button class="green" onclick="manualBankAction('accept')">✔ Accept &amp; Activate</button>
+          <button class="danger" onclick="manualBankAction('reject')">✖ Reject</button>
+        </div>
+      </div>
+
+      <!-- User Status / Balance Control -->
+      <div class="panel">
+        <h3>🛡️ User Enable / Disable / Suspend / Balance</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="ctrlEmail" placeholder="User Email…" style="flex:2;min-width:180px" />
+          <input id="ctrlDays" type="number" min="0" value="3" style="width:80px" title="Suspend days" />
+          <span style="font-size:.78rem;color:var(--muted)">days</span>
+          <button class="sm green" onclick="userStatusAction('enable')">Enable</button>
+          <button class="sm danger" onclick="userStatusAction('disable')">Disable</button>
+          <button class="sm teal" onclick="userStatusAction('suspend')">Temp Suspend</button>
+        </div>
+        <div class="row">
+          <input id="balAmount" type="number" step="0.01" placeholder="Amount USD (e.g. 10 or -2)" style="flex:1;min-width:160px" />
+          <button class="sm" onclick="userBalanceAction('add')">+ Add / Deduct $</button>
+          <button class="sm teal" onclick="userBalanceAction('set')">Set Exact $</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Countries Breakdown -->
+    <div class="panel">
+      <h3>🌍 Users &amp; Usage by Country</h3>
+      <div class="tbl-wrap" style="max-height:240px;">
+        <table>
+          <thead><tr><th>Country</th><th>Users</th><th>Period Spent ($)</th><th>Remaining Balance ($)</th></tr></thead>
+          <tbody id="countryRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users Directory -->
+    <div class="panel">
+      <h3>
+        <span>👥 All Users &amp; Balances</span>
+        <input id="userSearch" placeholder="Search name, email, country…" style="width:260px;padding:6px 10px;font-size:.8rem" oninput="renderUsers()" />
+      </h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>User</th><th>Country</th><th>Balance</th><th>Period Used</th><th>Total Used</th><th>Play IAP / Polar / Bank</th><th>Status</th><th>Quick Actions</th></tr></thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Prompt Logs -->
+    <div class="panel">
+      <h3>💬 Prompt-by-Prompt Audit &amp; Cost</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>User</th><th>Country</th><th>Model</th><th>Prompt</th><th>Tokens</th><th>Charge ($)</th></tr></thead>
+          <tbody id="promptRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Top-Up Transactions -->
+    <div class="panel">
+      <h3>💳 Top-Up History (Play IAP, Polar.sh &amp; Manual Bank)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>User Email</th><th>Country</th><th>Channel</th><th>Amount ($)</th><th>Description</th></tr></thead>
+          <tbody id="txRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const BACKEND = "https://api-fsgs7romxq-uc.a.run.app";
+    let adminPass = sessionStorage.getItem("pd_adm_pass") || "";
+    let rangeFrom = 0, rangeTo = Date.now() + 86400000;
+    let cachedData = null;
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("admUser").value.trim();
+      const password = document.getElementById("admPass").value;
+      document.getElementById("loginErr").textContent = "";
+      try {
+        const res = await fetch(BACKEND + "/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const d = await res.json();
+        if (!res.ok || !d.success) {
+          document.getElementById("loginErr").textContent = d.error || "Invalid credentials";
+          return false;
+        }
+        adminPass = d.token;
+        sessionStorage.setItem("pd_adm_pass", adminPass);
+        showConsole();
+      } catch (err) {
+        document.getElementById("loginErr").textContent = err.message;
+      }
+      return false;
+    };
+
+    function showConsole() {
+      document.getElementById("loginWrap").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      applyPreset("today", document.querySelector(".preset-btn"));
+    }
+
+    window.logoutAdmin = () => {
+      sessionStorage.removeItem("pd_adm_pass");
+      adminPass = "";
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginWrap").style.display = "flex";
+    };
+
+    window.applyPreset = (preset, btn) => {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const now = new Date();
+      const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
+      const endOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
+
+      if (preset === "today") {
+        rangeFrom = startOfDay(now); rangeTo = endOfDay(now);
+      } else if (preset === "yesterday") {
+        const y = new Date(now); y.setDate(now.getDate() - 1);
+        rangeFrom = startOfDay(y); rangeTo = endOfDay(y);
+      } else if (preset === "last7") {
+        const s = new Date(now); s.setDate(now.getDate() - 6);
+        rangeFrom = startOfDay(s); rangeTo = endOfDay(now);
+      } else if (preset === "thisMonth") {
+        rangeFrom = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        rangeTo = endOfDay(now);
+      } else if (preset === "prevMonth") {
+        rangeFrom = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+        rangeTo = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999).getTime();
+      } else if (preset === "thisYear") {
+        rangeFrom = new Date(now.getFullYear(), 0, 1).getTime();
+        rangeTo = endOfDay(now);
+      } else if (preset === "prevYear") {
+        rangeFrom = new Date(now.getFullYear() - 1, 0, 1).getTime();
+        rangeTo = new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59, 999).getTime();
+      } else {
+        rangeFrom = 0; rangeTo = Date.now() + 86400000;
+      }
+      loadAnalytics();
+    };
+
+    window.applyCustomRange = () => {
+      const f = document.getElementById("fromDate").value;
+      const t = document.getElementById("toDate").value;
+      if (!f || !t) { toast("Select both From and To dates."); return; }
+      rangeFrom = new Date(f + "T00:00:00").getTime();
+      rangeTo = new Date(t + "T23:59:59").getTime();
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      loadAnalytics();
+    };
+
+    window.loadAnalytics = async () => {
+      if (!adminPass) return;
+      try {
+        const res = await fetch(`${BACKEND}/admin/analytics?from=${rangeFrom}&to=${rangeTo}`, {
+          headers: { "x-admin-password": adminPass }
+        });
+        if (res.status === 403) { logoutAdmin(); return; }
+        const data = await res.json();
+        cachedData = data;
+        document.getElementById("kUsers").textContent = data.summary.totalUsers;
+        document.getElementById("kBal").textContent = "$" + data.summary.totalBalanceUsd.toFixed(2);
+        document.getElementById("kPrompts").textContent = data.summary.filteredPromptCount;
+        document.getElementById("kSpent").textContent = "$" + data.summary.filteredSpentUsd.toFixed(4);
+        document.getElementById("kPlay").textContent = "$" + data.summary.totalPlayIapUsd.toFixed(2);
+        document.getElementById("kPolar").textContent = "$" + data.summary.totalPolarUsd.toFixed(2);
+        document.getElementById("kBank").textContent = "$" + data.summary.totalBankUsd.toFixed(2);
+
+        document.getElementById("countryRows").innerHTML = (data.countries || []).map(c =>
+          `<tr><td><strong>${esc(c.country)}</strong></td><td>${c.users}</td><td>$${c.spentUsd.toFixed(4)}</td><td>$${c.balanceUsd.toFixed(2)}</td></tr>`
+        ).join("") || "<tr><td colspan='4'>No data</td></tr>";
+
+        renderUsers();
+
+        document.getElementById("promptRows").innerHTML = (data.promptLogs || []).map(p =>
+          `<tr><td style="white-space:nowrap">${new Date(p.timestamp).toLocaleString()}</td><td><strong>${esc(p.displayName || "User")}</strong><br/><small style="color:var(--muted)">${esc(p.email)}</small></td><td>${esc(p.country)}</td><td><span class="badge b-polar">${esc(p.model)}</span></td><td style="max-width:340px">${esc(p.promptText)}</td><td>${p.tokens}</td><td><strong>$${Number(p.chargeUsd || p.costUsd || 0).toFixed(4)}</strong></td></tr>`
+        ).join("") || "<tr><td colspan='7'>No prompts in selected range</td></tr>";
+
+        document.getElementById("txRows").innerHTML = (data.transactions || []).map(tx => {
+          const cls = tx.channel === "Polar" ? "b-polar" : (tx.channel === "Manual Bank" ? "b-bank" : "b-play");
+          return `<tr><td style="white-space:nowrap">${new Date(tx.timestamp).toLocaleString()}</td><td>${esc(tx.email)}</td><td>${esc(tx.country)}</td><td><span class="badge ${cls}">${esc(tx.channel)}</span></td><td><strong>$${Number(tx.amountUsd || 0).toFixed(2)}</strong></td><td>${esc(tx.description)}</td></tr>`;
+        }).join("") || "<tr><td colspan='6'>No top-up transactions in selected range</td></tr>";
+      } catch (e) {
+        toast("Error: " + e.message);
+      }
+    };
+
+    window.renderUsers = () => {
+      if (!cachedData) return;
+      const q = (document.getElementById("userSearch").value || "").toLowerCase();
+      const rows = (cachedData.users || []).filter(u =>
+        !q || (u.email || "").toLowerCase().includes(q) || (u.displayName || "").toLowerCase().includes(q) || (u.country || "").toLowerCase().includes(q)
+      );
+      document.getElementById("userRows").innerHTML = rows.map(u => {
+        let statusBadge = '<span class="badge b-ok">Active</span>';
+        if (u.disabled) statusBadge = '<span class="badge b-off">Disabled</span>';
+        else if (u.suspendedUntil && u.suspendedUntil > Date.now()) statusBadge = `<span class="badge b-warn">Suspended till ${new Date(u.suspendedUntil).toLocaleDateString()}</span>`;
+        if (u.manualPlanExpiresAt && u.manualPlanExpiresAt > Date.now()) statusBadge += ` <span class="badge b-bank">Bank till ${new Date(u.manualPlanExpiresAt).toLocaleDateString()}</span>`;
+        return `<tr>
+          <td><strong>${esc(u.displayName || "User")}</strong><br/><small style="color:var(--muted)">${esc(u.email)}</small></td>
+          <td>${esc(u.country)}</td>
+          <td><strong style="color:var(--orange)">$${u.balanceUsd.toFixed(4)}</strong></td>
+          <td>$${u.periodSpentUsd.toFixed(4)}</td>
+          <td>$${u.totalSpentUsd.toFixed(4)}</td>
+          <td>Play: $${u.playIapUsd.toFixed(2)} · Polar: $${u.polarUsd.toFixed(2)} · Bank: $${u.bankUsd.toFixed(2)}</td>
+          <td>${statusBadge}</td>
+          <td style="white-space:nowrap">
+            <button class="sm teal" onclick="fillEmail('${esc(u.email)}')">Select</button>
+            <button class="sm ${u.disabled ? 'green' : 'danger'}" onclick="quickToggle('${esc(u.email)}', ${!u.disabled})">${u.disabled ? 'Enable' : 'Disable'}</button>
+          </td>
+        </tr>`;
+      }).join("") || "<tr><td colspan='8'>No matching users</td></tr>";
+    };
+
+    window.fillEmail = (email) => {
+      document.getElementById("ctrlEmail").value = email;
+      document.getElementById("bankEmail").value = email;
+      toast("Selected " + email);
+    };
+
+    window.quickToggle = async (email, disable) => {
+      await postAdmin("/admin/userStatus", { email, action: disable ? "disable" : "enable" });
+      loadAnalytics();
+    };
+
+    window.userStatusAction = async (action) => {
+      const email = document.getElementById("ctrlEmail").value.trim();
+      const suspendDays = Number(document.getElementById("ctrlDays").value || 1);
+      if (!email) { toast("Enter user email"); return; }
+      await postAdmin("/admin/userStatus", { email, action, suspendDays });
+      loadAnalytics();
+    };
+
+    window.userBalanceAction = async (mode) => {
+      const email = document.getElementById("ctrlEmail").value.trim();
+      const amount = document.getElementById("balAmount").value;
+      if (!email || amount === "") { toast("Enter email and amount"); return; }
+      await postAdmin("/admin/userBalance", { email, mode, amount });
+      loadAnalytics();
+    };
+
+    window.manualBankAction = async (decision) => {
+      const email = document.getElementById("bankEmail").value.trim();
+      const durationDays = document.getElementById("bankDuration").value;
+      const creditUsd = document.getElementById("bankCredit").value || 0;
+      if (!email) { toast("Enter user email"); return; }
+      await postAdmin("/admin/manualActivate", { email, decision, durationDays, creditUsd });
+      loadAnalytics();
+    };
+
+    async function postAdmin(path, body) {
+      const res = await fetch(BACKEND + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-password": adminPass },
+        body: JSON.stringify(body),
+      });
+      const d = await res.json();
+      if (!res.ok) toast("Error: " + (d.error || res.status));
+      else toast("Saved: " + (d.email || "Success"));
+      return d;
+    }
+
+    if (adminPass) showConsole();
+  </script>
+</body>
+</html>

@@ -42,6 +42,25 @@ const HTML_UI = `<!DOCTYPE html>
   .file-item{padding:6px 8px;border-radius:7px;font-size:.84rem;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .file-item:hover{background:rgba(255,255,255,.07)}
   pre{margin:0;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.82rem;line-height:1.45}
+  .msg-user{margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(242,92,5,.14);border:1px solid rgba(242,92,5,.38);color:#fff;font-size:.9rem;line-height:1.5}
+  .msg-user .tag{font-size:.7rem;font-weight:800;color:#ff8b3d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .msg-ai{margin:10px 0 16px;padding:14px 16px;border-radius:12px;background:#1e2028;border:1px solid rgba(255,255,255,.1);color:#e5e7eb;font-size:.9rem;line-height:1.6}
+  .msg-ai h1,.msg-ai h2{color:#ff8b3d;margin:10px 0 6px;font-size:1.08rem}
+  .msg-ai h3,.msg-ai h4{color:#1abec2;margin:10px 0 6px;font-size:.98rem}
+  .msg-ai strong{color:#fff;font-weight:700}
+  .msg-ai em{color:#7dd3fc;font-style:italic}
+  .msg-ai code{background:#111216;color:#fbbf24;padding:2px 6px;border-radius:5px;font-family:ui-monospace,monospace;font-size:.82rem}
+  .msg-ai ul,.msg-ai ol{margin:6px 0 6px 20px;padding:0}
+  .msg-ai li{margin:4px 0}
+  .msg-ai hr{border:none;border-top:1px solid rgba(255,255,255,.12);margin:10px 0}
+  .msg-ai table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.83rem}
+  .msg-ai th{background:rgba(26,190,194,.16);color:#1abec2;text-align:left;padding:7px 9px;border:1px solid rgba(255,255,255,.12)}
+  .msg-ai td{padding:6px 9px;border:1px solid rgba(255,255,255,.09)}
+  .msg-ai tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .code-wrap{background:#0f1116;border:1px solid rgba(255,255,255,.12);border-radius:10px;margin:8px 0;overflow:hidden}
+  .code-head{background:#171920;padding:4px 10px;font-size:.72rem;color:#9ca3af;display:flex;justify-content:space-between;align-items:center}
+  .code-wrap pre{padding:10px;color:#e5e7eb;overflow-x:auto}
+  .exec-box{margin-top:8px;padding:8px 10px;border-radius:8px;background:#0d1417;border:1px solid rgba(26,190,194,.35);font-size:.8rem;color:#a7f3d0}
   @media(max-width:960px){.main{grid-template-columns:1fr;overflow-y:auto}}
 </style>
 </head>
@@ -64,10 +83,18 @@ const HTML_UI = `<!DOCTYPE html>
     <div class="scroll" id="fileTree">Loading files…</div>
   </div>
   <div class="pane">
-    <div class="pane-head">Agentic AI Workspace <span id="statusLabel" style="color:#f25c05">Ready</span></div>
-    <div class="scroll" id="chatOut"><pre style="color:#9ca3af">Attach any local project folder on the left, describe what you want to build or modify below, and PocketDev Agentic AI will write real code directly to your disk.</pre></div>
+    <div class="pane-head">
+      <span>Agentic AI Workspace <span id="statusLabel" style="color:#f25c05;margin-left:8px">Ready</span></span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:.72rem;color:#d1d5db;text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="autoRunToggle" checked style="width:auto;margin:0" /> Auto-Run Scripts
+        </label>
+        <button class="teal" style="padding:4px 8px;font-size:.72rem" onclick="clearThread()">Clear</button>
+      </div>
+    </div>
+    <div class="scroll" id="chatOut"><div class="msg-ai">⚡ <strong>PocketDev Desktop Agent Ready (Gemini 4.0 Hydrogen)</strong><br/>Attach any local folder on the left, describe what you want to build, analyze, or execute below, and PocketDev will write files &amp; run scripts automatically.</div></div>
     <div style="padding:12px;border-top:1px solid rgba(255,255,255,.08)">
-      <textarea id="promptBox" rows="3" placeholder="Describe what to build, edit, or run in this folder (any language)…"></textarea>
+      <textarea id="promptBox" rows="3" placeholder="Describe what to build, edit, or run in this folder (Enter to send, Shift+Enter for new line)…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAgent();}"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px">
         <button style="flex:1" onclick="runAgent()">⚡ Run Agentic AI &amp; Write Files</button>
       </div>
@@ -83,8 +110,68 @@ const HTML_UI = `<!DOCTYPE html>
   </div>
 </div>
 <script>
-  let currentModel = "auto";
+  let currentModel = "gemini-4.0-hydrogen";
   let lastUpdated = "${LAST_UPDATED}";
+  function escHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function renderMd(md){
+    const blocks = [];
+    let txt = String(md || "").replace(/\\r\\n/g,"\\n");
+    const fenceRe = new RegExp("\\x60\\x60\\x60([a-zA-Z0-9_-]*)\\n([\\s\\S]*?)\\x60\\x60\\x60", "g");
+    const codeRe = new RegExp("\\x60([^\\x60]+)\\x60", "g");
+    txt = txt.replace(fenceRe, (_, lang, code) => {
+      const idx = blocks.length;
+      blocks.push('<div class="code-wrap"><div class="code-head"><span>'+(escHtml(lang)||'code')+'</span></div><pre>'+escHtml(code.trimEnd())+'</pre></div>');
+      return "@@CODEBLOCK_" + idx + "@@";
+    });
+    const lines = txt.split("\\n");
+    let html = "", inList = false, inTable = false;
+    const inline = (s) => escHtml(s)
+      .replace(codeRe, "<code>$1</code>")
+      .replace(/\\*\\*\\*([^*]+)\\*\\*\\*/g, "<strong><em>$1</em></strong>")
+      .replace(/\\*\\*([^*]+)\\*\\*/g, "<strong>$1</strong>")
+      .replace(/\\*([^*]+)\\*/g, "<em>$1</em>");
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (line.startsWith("@@CODEBLOCK_")) {
+        if (inList) { html += "</ul>"; inList = false; }
+        if (inTable) { html += "</table>"; inTable = false; }
+        const idx = parseInt(line.replace(/@@CODEBLOCK_|@@/g,""),10);
+        html += blocks[idx] || "";
+        continue;
+      }
+      if (/^\\|.+\\|$/.test(line)) {
+        if (inList) { html += "</ul>"; inList = false; }
+        if (/^\\|[\\s:-]+\\|$/.test(line.replace(/[^|\\s:-]/g,"")) && line.includes("---")) continue;
+        const cells = line.slice(1,-1).split("|").map(c => c.trim());
+        if (!inTable) {
+          inTable = true;
+          html += "<table><thead><tr>" + cells.map(c => "<th>"+inline(c)+"</th>").join("") + "</tr></thead><tbody>";
+        } else {
+          html += "<tr>" + cells.map(c => "<td>"+inline(c)+"</td>").join("") + "</tr>";
+        }
+        continue;
+      } else if (inTable) { html += "</tbody></table>"; inTable = false; }
+      if (/^---+$/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<hr/>"; continue; }
+      if (/^####\\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h4>"+inline(line.slice(5))+"</h4>"; continue; }
+      if (/^###\\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h3>"+inline(line.slice(4))+"</h3>"; continue; }
+      if (/^##\\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h2>"+inline(line.slice(3))+"</h2>"; continue; }
+      if (/^#\\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h1>"+inline(line.slice(2))+"</h1>"; continue; }
+      if (/^[-*]\\s+/.test(line) || /^\\d+\\.\\s+/.test(line)) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += "<li>"+inline(line.replace(/^[-*]\\s+|^\\d+\\.\\s+/,""))+"</li>";
+        continue;
+      }
+      if (inList) { html += "</ul>"; inList = false; }
+      if (line) html += "<p style='margin:6px 0'>"+inline(line)+"</p>";
+    }
+    if (inList) html += "</ul>";
+    if (inTable) html += "</tbody></table>";
+    return html;
+  }
+  function clearThread(){
+    document.getElementById("chatOut").innerHTML = '<div class="msg-ai">🧹 Thread cleared. Ready for your next prompt.</div>';
+    document.getElementById("promptBox").focus();
+  }
   async function api(url, body){
     const r = await fetch(url, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {});
     return r.json();
@@ -92,10 +179,10 @@ const HTML_UI = `<!DOCTYPE html>
   async function loadConfig(){
     try{
       const c = await api("${BACKEND}/gemini/config");
-      currentModel = c.activeTextModel || "gemini-3.5-flash";
+      currentModel = c.activeTextModel || "gemini-4.0-hydrogen";
       lastUpdated = c.updatedAt ? c.updatedAt.slice(0,10) : lastUpdated;
       document.getElementById("modelBadge").textContent = currentModel + " (Live)";
-    }catch(_){ document.getElementById("modelBadge").textContent = "Auto Failover Ready"; }
+    }catch(_){ document.getElementById("modelBadge").textContent = "gemini-4.0-hydrogen (Auto)"; }
   }
   async function loadTree(){
     const d = await api("/api/tree");
@@ -123,12 +210,42 @@ const HTML_UI = `<!DOCTYPE html>
     out.scrollTop = out.scrollHeight;
   }
   async function runAgent(){
-    const prompt = document.getElementById("promptBox").value.trim();
+    const box = document.getElementById("promptBox");
+    const prompt = box.value.trim();
     if(!prompt) return;
+    box.value = "";
+    box.focus();
+    const out = document.getElementById("chatOut");
+    out.innerHTML += '<div class="msg-user"><div class="tag">You</div>'+escHtml(prompt)+'</div>';
+    const pendingId = "pending_" + Date.now();
+    out.innerHTML += '<div class="msg-ai" id="'+pendingId+'">⏳ Thinking &amp; executing in attached folder…</div>';
+    out.scrollTop = out.scrollHeight;
     document.getElementById("statusLabel").textContent = "Working…";
-    const r = await api("/api/agent", {prompt, model:currentModel});
-    document.getElementById("statusLabel").textContent = "Done";
-    document.getElementById("chatOut").innerHTML = "<pre>"+(r.reply||r.error||"").replace(/</g,"&lt;")+"</pre>" + (r.written?.length ? "<p style='color:#1abec2;font-weight:700'>Updated files: "+r.written.join(", ")+"</p>" : "");
+    try {
+      const autoExec = document.getElementById("autoRunToggle").checked;
+      const r = await api("/api/agent", {prompt, model:currentModel, autoExec});
+      document.getElementById("statusLabel").textContent = "Done";
+      const el = document.getElementById(pendingId);
+      let extra = "";
+      if (r.written?.length) {
+        extra += "<p style='color:#1abec2;font-weight:700;margin-top:8px'>✅ Updated files: "+escHtml(r.written.join(", "))+"</p>";
+      }
+      if (r.executed?.length) {
+        const term = document.getElementById("termOut");
+        r.executed.forEach(ex => {
+          extra += '<div class="exec-box"><strong>⚡ Auto-Executed:</strong> <code>'+escHtml(ex.cmd)+'</code><pre style="margin-top:4px">'+escHtml(ex.output||"(no output)")+'</pre></div>';
+          term.innerHTML += "<pre style='color:#f25c05;margin-top:8px'>$ "+escHtml(ex.cmd)+"</pre><pre>"+escHtml(ex.output||"")+"</pre>";
+        });
+        term.scrollTop = term.scrollHeight;
+      }
+      el.innerHTML = renderMd(r.reply || r.error || "No response") + extra;
+    } catch (e) {
+      document.getElementById("statusLabel").textContent = "Error";
+      const el = document.getElementById(pendingId);
+      if (el) el.innerHTML = "<span style='color:#f87171'>Error: "+escHtml(e.message)+"</span>";
+    }
+    out.scrollTop = out.scrollHeight;
+    box.focus();
     loadTree();
   }
   function showHelpModal(){
@@ -209,7 +326,7 @@ const server = http.createServer(async (req, res) => {
       let m;
       while ((m = regex.exec(reply)) !== null) {
         const rawName = m[1].replace(/[*#`:]/g, "").trim();
-        if (rawName && !rawName.includes("..") && rawName.includes(".")) {
+        if (rawName && !rawName.includes("..") && rawName.includes(".") && !rawName.includes(" ")) {
           const target = path.resolve(attachedFolder, rawName);
           if (target.startsWith(path.resolve(attachedFolder))) {
             fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -218,8 +335,27 @@ const server = http.createServer(async (req, res) => {
           }
         }
       }
+
+      // Auto-execute shell/bash/powershell/cmd blocks when autoExec is enabled
+      const executed = [];
+      if (data.autoExec !== false) {
+        const cmdRegex = /```(bash|sh|shell|powershell|pwsh|cmd)\n([\s\S]*?)```/gi;
+        let cm;
+        while ((cm = cmdRegex.exec(reply)) !== null && executed.length < 3) {
+          const cmdText = cm[2].trim();
+          if (cmdText && cmdText.length < 1000) {
+            const out = await new Promise((resolve) => {
+              exec(cmdText, { cwd: attachedFolder, timeout: 30000 }, (err, stdout, stderr) => {
+                resolve(((stdout || "") + (stderr || "") + (err ? "\n" + err.message : "")).trim());
+              });
+            });
+            executed.push({ cmd: cmdText, output: out.slice(0, 6000) });
+          }
+        }
+      }
+
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ reply, written }));
+      res.end(JSON.stringify({ reply, written, executed }));
     } catch (e) {
       res.writeHead(500, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: e.message }));

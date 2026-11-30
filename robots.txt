@@ -1,9 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin-pd9x-vault.html
 
 # Search & AI Answer Engines (Google AI Overviews, ChatGPT, Perplexity, Claude)
 User-agent: Googlebot
 Allow: /
+Disallow: /admin-pd9x-vault.html
 
 User-agent: AdsBot-Google
 Allow: /

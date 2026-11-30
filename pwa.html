@@ -63,6 +63,23 @@
     .og-tile { padding:10px 4px; text-align:center; font-size:.62rem; font-weight:800; border-radius:10px; cursor:pointer; border:1px solid rgba(255,255,255,.2); }
     .og-tile:active { background:rgba(0,0,0,.22); transform:scale(.94); }
     #iosInstallBanner { display:none; background:rgba(26,190,194,.16); border:1px solid var(--teal); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:.8rem; }
+    .msg-user{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(242,92,5,.15);border:1px solid rgba(242,92,5,.4);color:#fff;font-size:.88rem;line-height:1.45}
+    .msg-user .tag{font-size:.68rem;font-weight:800;color:#FF8B3D;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+    .msg-ai{margin:8px 0 14px;padding:12px 14px;border-radius:12px;background:#1A1D24;border:1px solid rgba(255,255,255,.1);color:#E5E7EB;font-size:.88rem;line-height:1.55}
+    .msg-ai h1,.msg-ai h2{color:#FF8B3D;margin:8px 0 5px;font-size:1.04rem}
+    .msg-ai h3,.msg-ai h4{color:#1ABEC2;margin:8px 0 5px;font-size:.95rem}
+    .msg-ai strong{color:#fff;font-weight:700}
+    .msg-ai em{color:#7DD3FC;font-style:italic}
+    .msg-ai code{background:#101216;color:#FBBF24;padding:2px 5px;border-radius:5px;font-family:ui-monospace,monospace;font-size:.8rem}
+    .msg-ai ul,.msg-ai ol{margin:5px 0 5px 18px;padding:0}
+    .msg-ai li{margin:3px 0}
+    .msg-ai hr{border:none;border-top:1px solid rgba(255,255,255,.12);margin:8px 0}
+    .msg-ai table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.8rem;display:block;overflow-x:auto}
+    .msg-ai th{background:rgba(26,190,194,.16);color:#1ABEC2;text-align:left;padding:6px 8px;border:1px solid rgba(255,255,255,.12)}
+    .msg-ai td{padding:6px 8px;border:1px solid rgba(255,255,255,.09)}
+    .code-wrap{background:#0E1015;border:1px solid rgba(255,255,255,.12);border-radius:10px;margin:8px 0;overflow:hidden}
+    .code-head{background:#171A21;padding:4px 10px;font-size:.7rem;color:#9CA3AF}
+    .code-wrap pre{margin:0;padding:10px;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.8rem;color:#E5E7EB;overflow-x:auto}
   </style>
 </head>
 <body>
@@ -83,22 +100,23 @@
 
     <!-- 1. WORKSPACE (Default Open) -->
     <section id="pane-workspace" class="tab-pane active">
-      <div class="card">
+      <div class="card" style="padding:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="color:var(--teal);font-size:.82rem;">⚡ POCKETDEV WORKSPACE</strong>
+          <strong style="color:var(--teal);font-size:.82rem;">⚡ POCKETDEV WORKSPACE · Gemini 4.0 Hydrogen</strong>
           <button class="btn btn-teal" style="width:auto;padding:5px 10px;font-size:.74rem;" onclick="clearChat()">+ New Chat</button>
         </div>
-        <textarea id="wsPrompt" rows="4" placeholder="Speak or describe anything to build in any language (app, website, image, code)…"></textarea>
+        <div id="wsResponse" style="max-height:48vh;overflow-y:auto;padding-right:4px;">
+          <div class="msg-ai">⚡ <strong>PocketDev AI Ready!</strong> Ask anything in English, Urdu, French, Arabic, or any language.</div>
+        </div>
+        <div id="wsImageBox" style="margin-top:8px;"></div>
+      </div>
+      <div class="card" style="padding:12px;">
+        <textarea id="wsPrompt" rows="3" placeholder="Speak or describe anything to build in any language…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendWsPrompt();}"></textarea>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
           <button class="btn btn-teal" onclick="startVoice()">🎙️ Voice Input</button>
           <button class="btn btn-teal" onclick="speakLast()">🔊 Speak Reply</button>
         </div>
         <button class="btn btn-orange" style="margin-top:10px;" onclick="sendWsPrompt()">Send to PocketDev AI</button>
-      </div>
-      <div class="card">
-        <strong style="font-size:.85rem;color:#9CA3AF;">Response</strong>
-        <pre id="wsResponse" style="white-space:pre-wrap;font-family:inherit;font-size:.9rem;line-height:1.5;margin:8px 0 0;color:#E5E7EB;">Ready. Ask anything in English, Urdu, French, Arabic, or any language!</pre>
-        <div id="wsImageBox" style="margin-top:10px;"></div>
       </div>
     </section>
 
@@ -221,10 +239,69 @@
       if (name === 'projects') renderProjects();
     };
 
+    function escHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function renderMd(md){
+      const blocks = [];
+      let txt = String(md || "").replace(/\r\n/g,"\n");
+      txt = txt.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push('<div class="code-wrap"><div class="code-head"><span>'+(escHtml(lang)||'code')+'</span></div><pre>'+escHtml(code.trimEnd())+'</pre></div>');
+        return "@@CODEBLOCK_" + idx + "@@";
+      });
+      const lines = txt.split("\n");
+      let html = "", inList = false, inTable = false;
+      const inline = (s) => escHtml(s)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith("@@CODEBLOCK_")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          if (inTable) { html += "</tbody></table>"; inTable = false; }
+          const idx = parseInt(line.replace(/@@CODEBLOCK_|@@/g,""),10);
+          html += blocks[idx] || "";
+          continue;
+        }
+        if (/^\|.+\|$/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          if (/^\|[\s:-]+\|$/.test(line.replace(/[^|\s:-]/g,"")) && line.includes("---")) continue;
+          const cells = line.slice(1,-1).split("|").map(c => c.trim());
+          if (!inTable) {
+            inTable = true;
+            html += "<table><thead><tr>" + cells.map(c => "<th>"+inline(c)+"</th>").join("") + "</tr></thead><tbody>";
+          } else {
+            html += "<tr>" + cells.map(c => "<td>"+inline(c)+"</td>").join("") + "</tr>";
+          }
+          continue;
+        } else if (inTable) { html += "</tbody></table>"; inTable = false; }
+        if (/^---+$/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<hr/>"; continue; }
+        if (/^####\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h4>"+inline(line.slice(5))+"</h4>"; continue; }
+        if (/^###\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h3>"+inline(line.slice(4))+"</h3>"; continue; }
+        if (/^##\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h2>"+inline(line.slice(3))+"</h2>"; continue; }
+        if (/^#\s+/.test(line)) { if (inList){html+="</ul>";inList=false;} html += "<h1>"+inline(line.slice(2))+"</h1>"; continue; }
+        if (/^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += "<li>"+inline(line.replace(/^[-*]\s+|^\d+\.\s+/,""))+"</li>";
+          continue;
+        }
+        if (inList) { html += "</ul>"; inList = false; }
+        if (line) html += "<p style='margin:5px 0'>"+inline(line)+"</p>";
+      }
+      if (inList) html += "</ul>";
+      if (inTable) html += "</tbody></table>";
+      return html;
+    }
+
+    let lastAiPlainText = '';
     window.clearChat = () => {
-      document.getElementById('wsPrompt').value = '';
-      document.getElementById('wsResponse').textContent = 'Ready for a new prompt!';
+      const box = document.getElementById('wsPrompt');
+      box.value = '';
+      document.getElementById('wsResponse').innerHTML = '<div class="msg-ai">Ready for a new prompt!</div>';
       document.getElementById('wsImageBox').innerHTML = '';
+      lastAiPlainText = '';
+      box.focus();
     };
 
     window.startVoice = () => {
@@ -236,7 +313,7 @@
     };
 
     window.speakLast = () => {
-      const txt = document.getElementById('wsResponse').textContent;
+      const txt = lastAiPlainText || document.getElementById('wsResponse').textContent;
       if (txt && window.speechSynthesis) {
         const u = new SpeechSynthesisUtterance(txt.slice(0, 800));
         window.speechSynthesis.speak(u);
@@ -244,13 +321,20 @@
     };
 
     window.sendWsPrompt = async () => {
-      const prompt = document.getElementById('wsPrompt').value.trim();
+      const box = document.getElementById('wsPrompt');
+      const prompt = box.value.trim();
       if (!prompt) return;
       if (!user) { handleAuthClick(); return; }
-      document.getElementById('wsResponse').textContent = '⚡ PocketDev AI is working…';
+      box.value = '';
+      box.focus();
+      const thread = document.getElementById('wsResponse');
+      thread.innerHTML += `<div class="msg-user"><div class="tag">You</div>${escHtml(prompt)}</div>`;
+      const pendingId = 'pwa_pending_' + Date.now();
+      thread.innerHTML += `<div class="msg-ai" id="${pendingId}">⚡ PocketDev AI is working…</div>`;
+      thread.scrollTop = thread.scrollHeight;
       document.getElementById('wsImageBox').innerHTML = '';
       const token = await user.getIdToken();
-      const res = await fetch(BACKEND + '/gemini/generateContent?model=auto', {
+      const res = await fetch(BACKEND + '/gemini/generateContent?model=gemini-4.0-hydrogen', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
@@ -258,7 +342,10 @@
       const data = await res.json();
       const parts = data?.candidates?.[0]?.content?.parts || [];
       const text = parts.filter(p => p.text).map(p => p.text).join('\n') || data?.error?.message || 'Done.';
-      document.getElementById('wsResponse').textContent = text;
+      lastAiPlainText = text;
+      const pendingEl = document.getElementById(pendingId);
+      if (pendingEl) pendingEl.innerHTML = renderMd(text);
+      thread.scrollTop = thread.scrollHeight;
       for (const p of parts) {
         if (p.inlineData?.data) {
           document.getElementById('wsImageBox').innerHTML += `<img src="data:${p.inlineData.mimeType};base64,${p.inlineData.data}" style="width:100%;border-radius:12px;margin-top:8px;" />`;
@@ -268,6 +355,7 @@
       saved.unshift({ title: prompt.slice(0, 42), body: text, date: new Date().toLocaleDateString() });
       localStorage.setItem('pd_pwa_projects', JSON.stringify(saved.slice(0, 30)));
       renderProjects();
+      box.focus();
     };
 
     function renderProjects() {
