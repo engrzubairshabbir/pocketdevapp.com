@@ -506,7 +506,8 @@
           <h1>Speak in Any Language.<br/>Build <span>Real APKs, Apps &amp; Media</span>.</h1>
           <p>PocketDev turns your smartphone and desktop into a unified Agentic AI engineering studio. Build signed Android APKs, attach local folders, run terminal commands, and sync your balance across all devices.</p>
           <div class="hero-cta-row" style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="https://play.google.com/store/apps/details?id=com.pocketdev.ai.appbuilder" target="_blank" rel="noopener" class="pd-btn pd-btn-orange" onclick="playFidoFeedback('confirm')">Android App (Play Store)</a>
+            <a id="androidPlayCta" href="https://play.google.com/store/apps/details?id=com.pocketdev.ai.appbuilder" target="_blank" rel="noopener" class="pd-btn pd-btn-orange" onclick="playFidoFeedback('confirm')">Android App (Play Store)</a>
+            <a id="iosPwaCta" href="/pwa.html" class="pd-btn pd-btn-orange" style="display:none;" onclick="playFidoFeedback('confirm')">📱 Install PocketDev AI in iPhone</a>
             <a href="#desktop" class="pd-btn pd-btn-teal" onclick="playFidoFeedback('hub')">Download Desktop (Win / Mac)</a>
           </div>
         </div>
@@ -643,19 +644,19 @@
         <span style="color:var(--teal);font-weight:800;font-size:0.78rem;">STARTER PACK</span>
         <div style="font-size:2rem;font-weight:900;color:var(--orange);margin:6px 0;">$5</div>
         <p style="color:var(--text-muted);font-size:0.86rem;">Ideal for trying Desktop Agentic AI, code builds &amp; HD artwork.</p>
-        <a href="https://buy.polar.sh/polar_cl_2FkE5QSSa8tstreYiByZHgL7xM04LQMhD3BDt1Z7tJp" target="_blank" rel="noopener" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $5</a>
+        <a href="https://buy.polar.sh/polar_cl_JXEXL1QWWQxybHn0MGNqyqxt8SwLAFFVFuwmX2AlZox" target="_blank" rel="noopener" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $5</a>
       </div>
       <div class="pd-card" style="border-color:var(--orange);">
         <span style="color:var(--orange);font-weight:800;font-size:0.78rem;">MOST POPULAR • BUILDER</span>
         <div style="font-size:2rem;font-weight:900;color:#fff;margin:6px 0;">$25</div>
         <p style="color:var(--text-muted);font-size:0.86rem;">Full projects, APK builds, local folder edits &amp; Veo clips across devices.</p>
-        <a href="https://buy.polar.sh/polar_cl_2FkE5QSSa8tstreYiByZHgL7xM04LQMhD3BDt1Z7tJp" target="_blank" rel="noopener" class="pd-btn pd-btn-orange" style="width:100%;" onclick="playFidoFeedback('confirm')">Top Up $25</a>
+        <a href="https://buy.polar.sh/polar_cl_wM4BTtvPRKa1cBzp2sofTYFZ6v6DBHKJ7CeJC3HXNSb" target="_blank" rel="noopener" class="pd-btn pd-btn-orange" style="width:100%;" onclick="playFidoFeedback('confirm')">Top Up $25</a>
       </div>
       <div class="pd-card">
         <span style="color:var(--teal);font-weight:800;font-size:0.78rem;">POWER STUDIO</span>
         <div style="font-size:2rem;font-weight:900;color:var(--orange);margin:6px 0;">$39</div>
         <p style="color:var(--text-muted);font-size:0.86rem;">Heavy daily coding, multi-file refactors &amp; priority cloud failover.</p>
-        <a href="https://buy.polar.sh/polar_cl_2FkE5QSSa8tstreYiByZHgL7xM04LQMhD3BDt1Z7tJp" target="_blank" rel="noopener" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $39</a>
+        <a href="https://buy.polar.sh/polar_cl_sgLOj1W0MHrS8M8Z1WjXIDxRumMSb3il8gJuE0lmw7R" target="_blank" rel="noopener" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $39</a>
       </div>
     </div>
   </section>
@@ -745,6 +746,17 @@
   </footer>
 
   <script>
+    // iOS Detection: hide Android Play Store CTA, show Install PocketDev AI in iPhone (PWA)
+    (function detectIosAndPayment() {
+      const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isIos) {
+        const andBtn = document.getElementById("androidPlayCta");
+        const iosBtn = document.getElementById("iosPwaCta");
+        if (andBtn) andBtn.style.display = "none";
+        if (iosBtn) iosBtn.style.display = "inline-flex";
+      }
+    })();
+
     let audioCtx = null;
     function playFidoFeedback(type = "click") {
       try {

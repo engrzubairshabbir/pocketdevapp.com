@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PocketDev AI — Mobile App (iOS PWA)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PocketDev" />
+  <meta name="theme-color" content="#1C1E23" />
+  <link rel="apple-touch-icon" href="/assets/pocketdev-logo-512.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --orange:#F25C05; --teal:#1ABEC2; --carbon:#181A20; --card:#22252E; --surface:#F4F5F7; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:Inter,-apple-system,sans-serif; background:var(--carbon); color:#F3F4F6; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+    .topbar {
+      padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+      background: linear-gradient(180deg, #282C34, #16181D);
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, var(--teal), var(--orange), var(--teal)) 1;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0;
+    }
+    .brand { display:flex; align-items:center; gap:7px; font-weight:900; font-size:1.1rem; }
+    .brand img { width:24px; height:24px; border-radius:6px; }
+    .brand b { color:var(--orange); }
+    .user-pill { display:flex; align-items:center; gap:6px; background:#2E323D; border:1px solid #484E5E; border-radius:999px; padding:4px 10px; font-size:.76rem; font-weight:700; cursor:pointer; }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--teal); }
+    .bal { color:var(--teal); font-weight:900; }
+    .content { flex:1; overflow-y:auto; padding:14px 14px 82px; }
+    .tab-pane { display:none; }
+    .tab-pane.active { display:block; }
+    .card { background:var(--card); border:1px solid #363A46; border-radius:16px; padding:16px; margin-bottom:12px; }
+    .btn { width:100%; border:none; border-radius:12px; padding:13px; font-weight:800; font-size:.95rem; cursor:pointer; color:#fff; transition:transform .12s; }
+    .btn:active { transform:scale(0.95); }
+    .btn-orange { background:linear-gradient(180deg,#FF6B1A,#F25C05); }
+    .btn-teal { background:rgba(26,190,194,.16); border:1px solid rgba(26,190,194,.45); color:var(--teal); }
+    textarea, input { width:100%; background:#111216; border:1px solid #363A46; border-radius:12px; color:#fff; padding:12px; font-family:inherit; font-size:.95rem; }
+    .bottom-nav {
+      position:fixed; bottom:0; left:0; right:0;
+      padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);
+      background:linear-gradient(180deg,#262931,#111216); border-top:1px solid #3A3E48;
+      display:flex; justify-content:space-around; z-index:40;
+    }
+    .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; color:#9AA1AD; font-size:.68rem; font-weight:700; cursor:pointer; padding:4px 0; }
+    .nav-item.active { color:var(--teal); }
+    .fido-hub { position:relative; width:300px; height:300px; margin:4px auto 14px; background:#F4F5F7; border-radius:24px; overflow:hidden; }
+    .fido-v { position:absolute; left:50%; top:0; bottom:0; width:2px; background:#DFE2E7; }
+    .fido-h { position:absolute; top:50%; left:0; right:0; height:2px; background:#DFE2E7; }
+    .fq { position:absolute; display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+    .fc { width:52px; height:52px; border-radius:50%; background:#fff; border:4px solid #E3E6EC; display:flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 3px 10px rgba(0,0,0,.1); }
+    .fl { font-size:.7rem; font-weight:800; color:var(--orange); margin-top:3px; }
+    .f-top { top:10px; left:50%; margin-left:-26px; }
+    .f-bot { bottom:8px; left:50%; margin-left:-26px; }
+    .f-left { left:12px; top:50%; margin-top:-26px; }
+    .f-right { right:12px; top:50%; margin-top:-26px; }
+    .f-center { position:absolute; top:50%; left:50%; width:108px; height:108px; margin:-54px 0 0 -54px; border-radius:50%; background:#fff; border:5px solid var(--teal); display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(0,0,0,.18); }
+    .f-center img { width:30px; height:30px; }
+    .f-center span { font-size:.82rem; font-weight:900; color:#22252A; }
+    .f-center b { color:var(--orange); }
+    .orange-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; background:linear-gradient(180deg,#FF6712,#EB5300); border-radius:14px; padding:8px; margin-bottom:12px; }
+    .og-tile { padding:10px 4px; text-align:center; font-size:.62rem; font-weight:800; border-radius:10px; cursor:pointer; border:1px solid rgba(255,255,255,.2); }
+    .og-tile:active { background:rgba(0,0,0,.22); transform:scale(.94); }
+    #iosInstallBanner { display:none; background:rgba(26,190,194,.16); border:1px solid var(--teal); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:.8rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/assets/pocketdev-logo-512.png" alt="PocketDev" /><span>pocket<b>dev</b></span></div>
+    <div class="user-pill" onclick="handleAuthClick()">
+      <span class="dot" id="authDot"></span>
+      <span id="userNamePill">Sign In</span>
+      <span style="opacity:.4">|</span>
+      <span class="bal" id="userBalPill">$0.00</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <div id="iosInstallBanner">
+      📲 <strong>Install on iPhone:</strong> Tap Safari's <strong>Share (⬆️)</strong> button below and choose <strong>Add to Home Screen</strong>!
+    </div>
+
+    <!-- 1. WORKSPACE (Default Open) -->
+    <section id="pane-workspace" class="tab-pane active">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:var(--teal);font-size:.82rem;">⚡ POCKETDEV WORKSPACE</strong>
+          <button class="btn btn-teal" style="width:auto;padding:5px 10px;font-size:.74rem;" onclick="clearChat()">+ New Chat</button>
+        </div>
+        <textarea id="wsPrompt" rows="4" placeholder="Speak or describe anything to build in any language (app, website, image, code)…"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button class="btn btn-teal" onclick="startVoice()">🎙️ Voice Input</button>
+          <button class="btn btn-teal" onclick="speakLast()">🔊 Speak Reply</button>
+        </div>
+        <button class="btn btn-orange" style="margin-top:10px;" onclick="sendWsPrompt()">Send to PocketDev AI</button>
+      </div>
+      <div class="card">
+        <strong style="font-size:.85rem;color:#9CA3AF;">Response</strong>
+        <pre id="wsResponse" style="white-space:pre-wrap;font-family:inherit;font-size:.9rem;line-height:1.5;margin:8px 0 0;color:#E5E7EB;">Ready. Ask anything in English, Urdu, French, Arabic, or any language!</pre>
+        <div id="wsImageBox" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 2. DASHBOARD (FidoTown Hub) -->
+    <section id="pane-dashboard" class="tab-pane">
+      <div class="fido-hub">
+        <div class="fido-v"></div><div class="fido-h"></div>
+        <div class="fq f-top" onclick="switchTab('workspace')"><div class="fc">✏️</div><span class="fl">workspace</span></div>
+        <div class="fq f-left" onclick="switchTab('dashboard')"><div class="fc">📅</div><span class="fl" style="color:var(--teal)">dashboard</span></div>
+        <div class="fq f-right" onclick="switchTab('projects')"><div class="fc">📁</div><span class="fl">projects</span></div>
+        <div class="fq f-bot" onclick="switchTab('wallet')"><div class="fc">🏛️</div><span class="fl">wallet</span></div>
+        <div class="f-center" onclick="switchTab('workspace')"><img src="/assets/pocketdev-logo-512.png" alt="Hub" /><span>pocket<b>dev</b></span></div>
+      </div>
+      <div class="orange-grid">
+        <div class="og-tile" onclick="switchTab('workspace')">✨<br/>AI CHAT</div>
+        <div class="og-tile" onclick="switchTab('workspace'); startVoice();">🎙️<br/>VOICE AI</div>
+        <div class="og-tile" onclick="switchTab('projects')">📁<br/>PROJECTS</div>
+        <div class="og-tile" onclick="switchTab('wallet')">💳<br/>WALLET</div>
+      </div>
+      <div class="card">
+        <strong id="dashName" style="font-size:1.1rem;">Guest User</strong>
+        <div id="dashEmail" style="font-size:.82rem;color:#9CA3AF;">Tap top-right to Sign In with Google</div>
+        <hr style="border-color:#363A46;margin:12px 0;" />
+        <div style="display:flex;justify-content:space-between;">
+          <div><small style="color:#9CA3AF;">Live Balance</small><div id="dashBal" style="font-size:1.6rem;font-weight:900;color:var(--orange);">$0.00</div></div>
+          <div><small style="color:#9CA3AF;">Projects</small><div id="dashProjCount" style="font-size:1.6rem;font-weight:900;color:var(--teal);">0</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROJECTS -->
+    <section id="pane-projects" class="tab-pane">
+      <div class="card"><strong style="color:var(--teal);">Saved Projects</strong></div>
+      <div id="projectsList"></div>
+    </section>
+
+    <!-- 4. WALLET (Polar Direct Top-Up + Synced Balance & History) -->
+    <section id="pane-wallet" class="tab-pane">
+      <div class="card">
+        <small style="color:#9CA3AF;">Synced Wallet Balance</small>
+        <div id="walletBalMain" style="font-size:2.1rem;font-weight:900;color:var(--orange);margin:4px 0;">$0.00</div>
+        <p style="font-size:.8rem;color:#9CA3AF;margin:0 0 12px;">Use the same Google email at Polar checkout — your balance syncs automatically across iPhone, Android, Web &amp; Desktop.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="https://buy.polar.sh/polar_cl_JXEXL1QWWQxybHn0MGNqyqxt8SwLAFFVFuwmX2AlZox" target="_blank"><button class="btn btn-teal">Top Up $5 Starter Pack (Polar)</button></a>
+          <a href="https://buy.polar.sh/polar_cl_wM4BTtvPRKa1cBzp2sofTYFZ6v6DBHKJ7CeJC3HXNSb" target="_blank"><button class="btn btn-orange">🔥 Top Up $25 Builder Pack (Polar)</button></a>
+          <a href="https://buy.polar.sh/polar_cl_sgLOj1W0MHrS8M8Z1WjXIDxRumMSb3il8gJuE0lmw7R" target="_blank"><button class="btn btn-teal">Top Up $39 Power Studio (Polar)</button></a>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Transaction History</strong>
+        <div id="pwaTxnList" style="margin-top:8px;font-size:.84rem;color:#9CA3AF;">Sign in to view synced history.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-item" id="nav-dashboard" onclick="switchTab('dashboard')"><span>📅</span><span>Dashboard</span></div>
+    <div class="nav-item active" id="nav-workspace" onclick="switchTab('workspace')"><span>✏️</span><span>Workspace</span></div>
+    <div class="nav-item" id="nav-projects" onclick="switchTab('projects')"><span>📁</span><span>Projects</span></div>
+    <div class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span>🏛️</span><span>Wallet</span></div>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyBvw1yRfj-zds4MqP2UL88GKiGK1nEOtvE",
+      authDomain: "pocketdev-8a59b.firebaseapp.com",
+      projectId: "pocketdev-8a59b",
+      storageBucket: "pocketdev-8a59b.firebasestorage.app",
+      messagingSenderId: "89316733782",
+      appId: "1:89316733782:web:pocketdevapp",
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const BACKEND = "https://api-fsgs7romxq-uc.a.run.app";
+    let user = null;
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent) && !window.navigator.standalone) {
+      document.getElementById('iosInstallBanner').style.display = 'block';
+    }
+
+    onAuthStateChanged(auth, async (u) => {
+      user = u;
+      if (u) {
+        document.getElementById('userNamePill').textContent = (u.displayName || u.email).split(' ')[0];
+        document.getElementById('dashName').textContent = u.displayName || 'User';
+        document.getElementById('dashEmail').textContent = u.email;
+        onSnapshot(doc(db, 'users', u.uid), (snap) => {
+          if (snap.exists()) {
+            const b = parseFloat(snap.data().balanceUsd ?? snap.data().balance ?? 0).toFixed(2);
+            document.getElementById('userBalPill').textContent = '$' + b;
+            document.getElementById('dashBal').textContent = '$' + b;
+            document.getElementById('walletBalMain').textContent = '$' + b;
+          }
+        });
+        const token = await u.getIdToken();
+        const r = await fetch(BACKEND + '/auth/transactions', { headers: { Authorization: 'Bearer ' + token } });
+        const d = await r.json();
+        const list = d.transactions || [];
+        document.getElementById('pwaTxnList').innerHTML = list.length ? list.map(t => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333"><span>${(t.description||'Usage').replace(/\s*\([^)]*markup[^)]*\)/gi,'')}</span><b style="color:${t.amountUsd>=0?'#1ABEC2':'#F25C05'}">${t.amountUsd>=0?'+':'-'}$${Math.abs(t.amountUsd).toFixed(3)}</b></div>`).join('') : 'No transactions yet.';
+      }
+    });
+
+    window.handleAuthClick = async () => {
+      if (user) { switchTab('wallet'); return; }
+      const prov = new GoogleAuthProvider();
+      try { await signInWithPopup(auth, prov); } catch (_) { await signInWithRedirect(auth, prov); }
+    };
+
+    window.switchTab = (name) => {
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {}
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('pane-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'projects') renderProjects();
+    };
+
+    window.clearChat = () => {
+      document.getElementById('wsPrompt').value = '';
+      document.getElementById('wsResponse').textContent = 'Ready for a new prompt!';
+      document.getElementById('wsImageBox').innerHTML = '';
+    };
+
+    window.startVoice = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Voice recognition not supported on this browser.'); return; }
+      const rec = new SR();
+      rec.onresult = (e) => { document.getElementById('wsPrompt').value = e.results[0][0].transcript; };
+      rec.start();
+    };
+
+    window.speakLast = () => {
+      const txt = document.getElementById('wsResponse').textContent;
+      if (txt && window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance(txt.slice(0, 800));
+        window.speechSynthesis.speak(u);
+      }
+    };
+
+    window.sendWsPrompt = async () => {
+      const prompt = document.getElementById('wsPrompt').value.trim();
+      if (!prompt) return;
+      if (!user) { handleAuthClick(); return; }
+      document.getElementById('wsResponse').textContent = '⚡ PocketDev AI is working…';
+      document.getElementById('wsImageBox').innerHTML = '';
+      const token = await user.getIdToken();
+      const res = await fetch(BACKEND + '/gemini/generateContent?model=auto', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      });
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter(p => p.text).map(p => p.text).join('\n') || data?.error?.message || 'Done.';
+      document.getElementById('wsResponse').textContent = text;
+      for (const p of parts) {
+        if (p.inlineData?.data) {
+          document.getElementById('wsImageBox').innerHTML += `<img src="data:${p.inlineData.mimeType};base64,${p.inlineData.data}" style="width:100%;border-radius:12px;margin-top:8px;" />`;
+        }
+      }
+      const saved = JSON.parse(localStorage.getItem('pd_pwa_projects') || '[]');
+      saved.unshift({ title: prompt.slice(0, 42), body: text, date: new Date().toLocaleDateString() });
+      localStorage.setItem('pd_pwa_projects', JSON.stringify(saved.slice(0, 30)));
+      renderProjects();
+    };
+
+    function renderProjects() {
+      const saved = JSON.parse(localStorage.getItem('pd_pwa_projects') || '[]');
+      document.getElementById('dashProjCount').textContent = saved.length;
+      document.getElementById('projectsList').innerHTML = saved.length
+        ? saved.map((p, i) => `<div class="card" onclick="alert(JSON.parse(localStorage.getItem('pd_pwa_projects'))[${i}].body.slice(0,1500))"><strong>📁 ${p.title}</strong><div style="font-size:.76rem;color:#9CA3AF">${p.date}</div></div>`).join('')
+        : '<div class="card" style="color:#9CA3AF">No projects yet — ask PocketDev AI in Workspace!</div>';
+    }
+    renderProjects();
+  </script>
+</body>
+</html>

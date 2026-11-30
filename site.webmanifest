@@ -1,18 +1,13 @@
 {
-  "name": "PocketDev",
+  "name": "PocketDev AI",
   "short_name": "PocketDev",
-  "description": "AI development assistant — code, images, and video on Android.",
-  "start_url": "/",
+  "description": "Multilingual Agentic AI Studio — Build apps, code, HD images & videos.",
+  "start_url": "/pwa.html",
   "display": "standalone",
-  "background_color": "#0D0A1A",
-  "theme_color": "#0D0A1A",
+  "background_color": "#16181D",
+  "theme_color": "#F25C05",
+  "orientation": "portrait",
   "icons": [
-    {
-      "src": "/assets/favicon-32.png",
-      "sizes": "32x32",
-      "type": "image/png",
-      "purpose": "any"
-    },
     {
       "src": "/assets/pocketdev-logo-512.png",
       "sizes": "512x512",
