@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — PocketDev AI Support</title>
+  <meta name="description" content="Contact the PocketDev AI and ConsultWays team at support@consultways.com for technical help, Google Play billing inquiries, partnerships, or feedback." />
+  <meta name="google-adsense-account" content="ca-pub-8661538987218500" />
+  <link rel="canonical" href="https://pocketdevapp.com/contact.html" />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="assets/pocketdev-theme.css" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8661538987218500" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="pd-nav">
+    <div class="pd-nav-inner">
+      <a class="pd-brand" href="/"><img src="assets/pocketdev-logo-512.png" alt="PocketDev" /><span>pocket<span class="dev">dev</span></span></a>
+      <nav class="pd-links">
+        <a href="/">Home</a>
+        <a href="/blog.html">Blog &amp; Guides</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html" class="active">Contact</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pd-container">
+    <div class="pd-card" style="max-width:760px;margin:0 auto;">
+      <h1 style="margin-top:0;">Contact <span style="color:var(--orange)">PocketDev Support</span></h1>
+      <p>Have a question about your PocketDev Android app, Google Play wallet top-ups, APK generation, or business partnerships? Reach us directly anytime.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:20px 0;">
+        <div class="pd-card" style="padding:16px;">
+          <strong style="color:var(--teal);display:block;font-size:0.8rem;text-transform:uppercase;">Official Support Email</strong>
+          <a href="mailto:support@consultways.com" style="font-weight:700;font-size:1.05rem;">support@consultways.com</a>
+          <p style="margin:6px 0 0;font-size:0.85rem;color:var(--text-muted);">Typical response time: under 24 hours.</p>
+        </div>
+        <div class="pd-card" style="padding:16px;">
+          <strong style="color:var(--orange);display:block;font-size:0.8rem;text-transform:uppercase;">Publisher &amp; Parent Brand</strong>
+          <span style="font-weight:700;font-size:1.05rem;">ConsultWays</span>
+          <p style="margin:6px 0 0;font-size:0.85rem;color:var(--text-muted);">Website: <a href="https://consultways.com" target="_blank" rel="noopener">consultways.com</a></p>
+        </div>
+      </div>
+
+      <h2>Send a Message</h2>
+      <form onsubmit="event.preventDefault(); const n=document.getElementById('cName').value; const e=document.getElementById('cEmail').value; const m=document.getElementById('cMsg').value; window.location.href='mailto:support@consultways.com?subject='+encodeURIComponent('PocketDev Support from '+n)+'&body='+encodeURIComponent('From: '+n+' ('+e+')\n\n'+m); document.getElementById('cStatus').style.display='block';" style="display:flex;flex-direction:column;gap:14px;margin-top:12px;">
+        <input id="cName" required placeholder="Your Name" style="padding:12px 14px;border-radius:10px;border:1px solid var(--border-dark);background:var(--bg-carbon);color:#fff;font-size:0.95rem;" />
+        <input id="cEmail" type="email" required placeholder="Your Email Address" style="padding:12px 14px;border-radius:10px;border:1px solid var(--border-dark);background:var(--bg-carbon);color:#fff;font-size:0.95rem;" />
+        <textarea id="cMsg" rows="5" required placeholder="Describe how we can help..." style="padding:12px 14px;border-radius:10px;border:1px solid var(--border-dark);background:var(--bg-carbon);color:#fff;font-size:0.95rem;"></textarea>
+        <button type="submit" class="pd-btn pd-btn-orange">Send Message to support@consultways.com</button>
+        <p id="cStatus" style="display:none;color:var(--teal);font-weight:600;">Opening your email app to send to support@consultways.com…</p>
+      </form>
+    </div>
+  </main>
+
+  <footer class="pd-footer">
+    <div class="pd-footer-bottom">
+      <span>&copy; 2026 PocketDev AI &bull; ConsultWays (<a href="mailto:support@consultways.com">support@consultways.com</a>)</span>
+      <span><a href="/">Home</a> &bull; <a href="/blog.html">Blog</a> &bull; <a href="/about.html">About</a> &bull; <a href="/privacy.html">Privacy</a> &bull; <a href="/terms.html">Terms</a></span>
+    </div>
+  </footer>
+</body>
+</html>

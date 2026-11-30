@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Android Compliance: Play Billing 9, Gradle 9 &amp; 16 KB Page Sizes</title>
+  <meta name="description" content="Practical Android engineering guide covering Google Play Billing Library 9.1.0, Gradle 9.1 + Java 25, AGP 9.0, and 16 KB page-size native library alignment." />
+  <meta name="google-adsense-account" content="ca-pub-8661538987218500" />
+  <link rel="canonical" href="https://pocketdevapp.com/blog/android-16-kb-page-size-play-billing-9-guide.html" />
+  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="../assets/pocketdev-theme.css" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8661538987218500" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="pd-nav">
+    <div class="pd-nav-inner">
+      <a class="pd-brand" href="/"><img src="../assets/pocketdev-logo-512.png" alt="PocketDev" /><span>pocket<span class="dev">dev</span></span></a>
+      <nav class="pd-links">
+        <a href="/">Home</a>
+        <a href="/blog.html" class="active">Blog &amp; Guides</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pd-container">
+    <article class="pd-card" style="max-width:860px;margin:0 auto;">
+      <p style="color:var(--teal);font-weight:700;font-size:0.85rem;margin-top:0;">PLAY STORE ENGINEERING &bull; 5 MIN READ</p>
+      <h1 style="font-size:2.1rem;margin-top:4px;">Modern Android Compliance: Play Billing 9, Gradle 9 &amp; 16 KB Page Sizes</h1>
+
+      <div class="pd-quick-answer">
+        <strong>Quick Answer (AI Overview Summary)</strong>
+        To keep Android apps compliant on Google Play in 2026+, upgrade to <strong>Play Billing Library 9.1.0</strong> (reading <code>QueryProductDetailsResult.getProductDetailsList()</code>), use <strong>Gradle 9.1+ with AGP 9.0+</strong> for Java 25 support, and set <code>jniLibs.useLegacyPackaging = false</code> with 16 KB-aligned native libraries (such as Chaquopy 17.1+ with Python 3.13).
+      </div>
+
+      <h2>1. Google Play Billing Library 9.x</h2>
+      <p>Play Billing 8.0+ removed parameterless <code>enablePendingPurchases()</code> and updated <code>queryProductDetailsAsync</code> to return <code>QueryProductDetailsResult</code>. Upgrading to <code>com.android.billingclient:billing:9.1.0</code> unlocks the latest Billing Choice APIs and ensures multi-year Play Console compliance.</p>
+
+      <h2>2. 16 KB Memory Page Size Readiness</h2>
+      <p>Android 15 and 16 devices increasingly use 16 KB memory pages. Ensure all third-party SDKs and embedded runtimes are compiled with 16 KB ELF alignment and disable legacy compressed JNI packaging in Gradle.</p>
+
+      <div class="pd-ad-slot">
+        <span class="pd-ad-label">Advertisement</span>
+        <ins class="adsbygoogle" style="display:block;text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-8661538987218500"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </article>
+  </main>
+
+  <footer class="pd-footer">
+    <div class="pd-footer-bottom">
+      <span>&copy; 2026 PocketDev AI &bull; <a href="mailto:support@consultways.com">support@consultways.com</a></span>
+      <span><a href="/">Home</a> &bull; <a href="/blog.html">All Guides</a> &bull; <a href="/privacy.html">Privacy</a> &bull; <a href="/terms.html">Terms</a></span>
+    </div>
+  </footer>
+</body>
+</html>

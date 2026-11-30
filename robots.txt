@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+
+# Search & AI Answer Engines (Google AI Overviews, ChatGPT, Perplexity, Claude)
+User-agent: Googlebot
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://pocketdevapp.com/sitemap.xml
