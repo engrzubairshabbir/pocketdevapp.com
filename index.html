@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PocketDev AI — Build Real Android APKs, Apps, Images &amp; Docs From Your Phone</title>
-  <meta name="description" content="PocketDev AI is a multilingual mobile Agentic AI studio. Speak or type in any language to build installable Android APKs, websites, HD images, Veo videos, PDFs, slides &amp; Excel sheets." />
-  <meta name="keywords" content="PocketDev AI, AI APK builder, build Android app on phone, multilingual voice AI, AI coding assistant Android, ConsultWays" />
+  <title>PocketDev AI — Mobile &amp; Desktop Agentic AI Studio (Android, Windows, Mac)</title>
+  <meta name="description" content="PocketDev AI is a multilingual Agentic AI studio for Android, Windows &amp; macOS. Build real installable APKs, edit local project folders, run terminal commands, and generate HD media." />
+  <meta name="keywords" content="PocketDev AI, AI APK builder, PocketDev Desktop, Cursor alternative, Agentic AI Windows Mac Android, ConsultWays" />
   <meta name="google-adsense-account" content="ca-pub-8661538987218500" />
-  <meta property="og:title" content="PocketDev AI — Build Real APKs, Apps &amp; Media From Your Phone" />
-  <meta property="og:description" content="Speak in any language—build real installable Android APKs, apps, HD visuals &amp; docs right on your smartphone." />
+  <meta property="og:title" content="PocketDev AI — Mobile &amp; Desktop Agentic AI Studio" />
+  <meta property="og:description" content="Build real Android APKs on mobile or attach local folders &amp; run terminal commands on Windows &amp; macOS." />
   <meta property="og:url" content="https://pocketdevapp.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="PocketDev AI" />
   <meta property="og:image" content="https://pocketdevapp.com/assets/pocketdev-logo-512.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PocketDev AI — Mobile Agentic AI &amp; APK Studio" />
-  <meta name="twitter:description" content="Speak in any language to build real installable Android APKs, websites, HD images &amp; videos on your phone." />
+  <meta name="twitter:title" content="PocketDev AI — Mobile &amp; Desktop Agentic AI Studio" />
+  <meta name="twitter:description" content="Build real Android APKs, edit local folders on Windows &amp; Mac, and sync your balance across devices." />
   <meta name="twitter:image" content="https://pocketdevapp.com/assets/pocketdev-logo-512.png" />
   <meta name="theme-color" content="#F25C05" />
   <link rel="canonical" href="https://pocketdevapp.com/" />
@@ -38,18 +38,13 @@
       {
         "@type": "SoftwareApplication",
         "name": "PocketDev AI",
-        "operatingSystem": "Android",
+        "operatingSystem": "Android, Windows, macOS",
         "applicationCategory": "DeveloperApplication",
         "url": "https://pocketdevapp.com/",
         "downloadUrl": "https://play.google.com/store/apps/details?id=com.pocketdev.ai.appbuilder",
-        "description": "Multilingual Agentic AI studio on Android that builds installable APKs, websites, HD images, videos, and office documents from voice or text prompts.",
+        "description": "Multilingual Agentic AI studio for Android, Windows & macOS that builds installable APKs, edits local folders, runs terminal commands, and creates HD media.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "publisher": {
-          "@type": "Organization",
-          "name": "ConsultWays",
-          "url": "https://consultways.com",
-          "email": "support@consultways.com"
-        }
+        "publisher": { "@type": "Organization", "name": "ConsultWays", "url": "https://consultways.com", "email": "support@consultways.com" }
       },
       {
         "@type": "FAQPage",
@@ -57,26 +52,12 @@
           {
             "@type": "Question",
             "name": "Can PocketDev AI build real installable Android APKs on a phone?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. PocketDev AI includes an on-device APK compiler and v1/v2/v3 signer that packages your AI-generated app into a signed .apk file inside your Project folder ready to install."
-            }
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. PocketDev AI includes an on-device APK compiler and v1/v2/v3 signer that packages your AI-generated app into a signed .apk file ready to install." }
           },
           {
             "@type": "Question",
-            "name": "Which languages does PocketDev Voice AI support?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "PocketDev AI understands prompts and voice in English, Urdu, French, German, Spanish, Arabic, Chinese, Japanese, Russian, and more—and speaks replies on full-volume loudspeaker."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does my wallet balance sync between the PocketDev Android app and PocketDevApp.com?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Signing in with Google syncs your live wallet balance, usage history, and account status in real time across the Android app and web dashboard."
-            }
+            "name": "Can I use PocketDev Agentic AI on Windows and macOS with local folders?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Download PocketDev Desktop for Windows or macOS directly from PocketDevApp.com, attach any local project folder, run terminal commands, and sync your balance across mobile and desktop." }
           }
         ]
       }
@@ -84,7 +65,7 @@
   }
   </script>
 
-  <!-- Firebase SDK (Live Auth & Balance Sync) -->
+  <!-- Firebase SDK (Live Auth, Balance, Usage & Transaction History Sync) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged }
@@ -111,6 +92,8 @@
     const BACKEND = "https://api-fsgs7romxq-uc.a.run.app";
     let currentUser = null;
     let usageChart = null;
+    let localDirHandle = null;
+    let localFilesCache = [];
 
     getRedirectResult(auth).catch(() => {});
 
@@ -120,6 +103,7 @@
         showLoggedIn(user);
         await syncUserWithBackend(user);
         await fetchUsage(user);
+        await fetchTransactions(user);
       } else {
         showLoggedOut();
       }
@@ -131,7 +115,9 @@
         showToast("Opening Google Sign-In…", "info");
         await signInWithPopup(auth, provider);
       } catch (e) {
-        if (e.code === "auth/popup-blocked" || e.code === "auth/popup-closed-by-user") {
+        if (e.code === "auth/unauthorized-domain") {
+          showToast("Admin Action Needed: Add pocketdevapp.com in Firebase Console → Auth → Settings → Authorized domains.", "error");
+        } else if (e.code === "auth/popup-blocked" || e.code === "auth/popup-closed-by-user") {
           try { await signInWithRedirect(auth, provider); }
           catch (rErr) { showToast("Sign-in failed: " + rErr.message, "error"); }
         } else {
@@ -174,17 +160,108 @@
     async function fetchUsage(user) {
       try {
         const token = await user.getIdToken();
-        const res = await fetch(`${BACKEND}/auth/usage`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch(`${BACKEND}/auth/usage`, { headers: { Authorization: `Bearer ${token}` } });
         const data = await res.json();
         const usageData = (data.usage || []).reverse();
         renderCursorChart(usageData);
         renderUsageTable(usageData);
-      } catch (e) {
-        console.error("Usage fetch error:", e);
-      }
+      } catch (e) {}
     }
+
+    async function fetchTransactions(user) {
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch(`${BACKEND}/auth/transactions`, { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        renderTxnTable(data.transactions || []);
+      } catch (e) {}
+    }
+
+    function renderTxnTable(txns) {
+      const tbody = document.getElementById("webTxnTableBody");
+      if (!tbody) return;
+      if (!txns.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:18px;color:#9CA3AF">No synced cloud transactions yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = txns.map(t => {
+        const amt = parseFloat(t.amountUsd || 0);
+        const desc = (t.description || "Transaction").replace(/\s*\([^)]*markup[^)]*\)/gi, "");
+        const dt = t.timestamp ? new Date(t.timestamp).toLocaleDateString() : "—";
+        const color = amt >= 0 ? "#1ABEC2" : "#F25C05";
+        return `<tr><td>${desc}</td><td style="color:${color};font-weight:700;">${amt >= 0 ? "+" : "-"}$${Math.abs(amt).toFixed(4)}</td><td>${dt}</td></tr>`;
+      }).join("");
+    }
+
+    // Web Agentic AI Studio (Local Folder + File Attachments)
+    window.pickWebFolder = async () => {
+      playFidoFeedback("hub");
+      if (!window.showDirectoryPicker) {
+        showToast("Use Chrome/Edge on Desktop or download PocketDev Desktop App for full local folder access.", "info");
+        return;
+      }
+      try {
+        localDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        localFilesCache = [];
+        for await (const [name, handle] of localDirHandle.entries()) {
+          if (handle.kind === "file" && localFilesCache.length < 15) {
+            const file = await handle.getFile();
+            if (file.size < 60000) {
+              localFilesCache.push({ name, text: await file.text() });
+            }
+          }
+        }
+        document.getElementById("webAttachedBadge").textContent = `📁 ${localDirHandle.name} (${localFilesCache.length} files)`;
+        showToast(`Attached folder: ${localDirHandle.name}`, "success");
+      } catch (e) {
+        if (e.name !== "AbortError") showToast("Folder pick cancelled or unsupported.", "info");
+      }
+    };
+
+    window.runWebAgent = async () => {
+      playFidoFeedback("confirm");
+      const promptEl = document.getElementById("webAgentPrompt");
+      const outEl = document.getElementById("webAgentOutput");
+      const prompt = promptEl?.value.trim();
+      if (!prompt) { showToast("Enter a prompt first!", "info"); return; }
+      if (!currentUser) { window.signInWithGoogle(); return; }
+
+      outEl.textContent = "⚡ PocketDev Agentic AI is thinking & building…";
+      try {
+        const token = await currentUser.getIdToken();
+        let fullPrompt = prompt;
+        if (localFilesCache.length) {
+          fullPrompt = "LOCAL FOLDER CONTEXT:\n" + localFilesCache.map(f => `--- ${f.name} ---\n${f.text.slice(0, 3000)}`).join("\n\n") + "\n\nUSER REQUEST:\n" + prompt;
+        }
+        const res = await fetch(`${BACKEND}/gemini/generateContent?model=auto`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] }),
+        });
+        const json = await res.json();
+        const reply = json?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || json?.error?.message || "No response";
+        outEl.textContent = reply;
+
+        // If local folder is attached, write code blocks directly to disk!
+        if (localDirHandle) {
+          const regex = /(?:^|\n)([^\n`]{1,100})\n```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g;
+          let m, written = 0;
+          while ((m = regex.exec(reply)) !== null) {
+            const fname = m[1].replace(/[*#`:]/g, "").trim();
+            if (fname && fname.includes(".") && !fname.includes("/") && !fname.includes("\\")) {
+              const fh = await localDirHandle.getFileHandle(fname, { create: true });
+              const w = await fh.createWritable();
+              await w.write(m[2]);
+              await w.close();
+              written++;
+            }
+          }
+          if (written > 0) showToast(`Wrote ${written} file(s) to ${localDirHandle.name}!`, "success");
+        }
+      } catch (e) {
+        outEl.textContent = "Error: " + e.message;
+      }
+    };
 
     function renderBalance(bal) {
       const b = parseFloat(bal || 0).toFixed(2);
@@ -202,10 +279,8 @@
       const tokEl = document.getElementById("cursor-stat-tokens");
       const fastEl = document.getElementById("cursor-fast-requests");
       const uidEl = document.getElementById("cursor-uid-val");
-
       const totalReq = data.totalRequests || 0;
       const totalTok = data.totalTokens || 0;
-
       if (reqEl) reqEl.textContent = totalReq.toLocaleString();
       if (tokEl) tokEl.textContent = (totalTok / 1000).toFixed(1) + "K";
       if (fastEl) fastEl.textContent = `${totalReq} / 500 included`;
@@ -229,15 +304,7 @@
             { label: "Cost ($)", data: costs, type: "line", backgroundColor: "rgba(26,190,194,0.18)", borderColor: "#1ABEC2", borderWidth: 2, tension: 0.35, fill: true, yAxisID: "y1" }
           ]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: { ticks: { color: "#9CA3AF" } },
-            y: { type: "linear", position: "left", ticks: { color: "#F25C05" } },
-            y1: { type: "linear", position: "right", ticks: { color: "#1ABEC2" }, grid: { drawOnChartArea: false } }
-          }
-        }
+        options: { responsive: true, maintainAspectRatio: false }
       });
     }
 
@@ -245,7 +312,7 @@
       const tbody = document.getElementById("cursorUsageTableBody");
       if (!tbody) return;
       if (!data.length) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:#9CA3AF">No usage recorded yet. Start prompting in the PocketDev Android App!</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:#9CA3AF">No usage recorded yet.</td></tr>';
         return;
       }
       tbody.innerHTML = data.slice().reverse().map(d => `
@@ -305,7 +372,7 @@
       t.textContent = msg;
       c.appendChild(t);
       setTimeout(() => t.classList.add("show"), 10);
-      setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, 3600);
+      setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 300); }, 4500);
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -314,264 +381,84 @@
     .hero {
       position: relative;
       overflow: hidden;
-      padding: 56px 20px 44px;
+      padding: 44px 16px 38px;
       background: radial-gradient(circle at 78% 22%, rgba(242,92,5,0.22), transparent 44%),
                   radial-gradient(circle at 18% 72%, rgba(26,190,194,0.16), transparent 45%),
                   var(--bg-carbon);
     }
-    #neuralCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0.7;
-    }
+    #neuralCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.7; }
     .hero-inner { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 44px;
-      align-items: center;
-    }
+    .hero-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 36px; align-items: center; }
     .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(242,92,5,0.15);
-      border: 1px solid rgba(242,92,5,0.45);
-      color: #ffb888;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 18px;
-      backdrop-filter: blur(8px);
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(242,92,5,0.15); border: 1px solid rgba(242,92,5,0.45);
+      color: #ffb888; font-size: 0.8rem; font-weight: 700; margin-bottom: 16px;
     }
-    .hero h1 {
-      font-size: clamp(2.15rem, 4.3vw, 3.35rem);
-      line-height: 1.1;
-      margin: 0 0 18px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-    .hero h1 span {
-      background: linear-gradient(90deg, #ff7e29, #f25c05, #1abec2);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero p { color: #cbd5e1; font-size: 1.06rem; margin: 0 0 26px; max-width: 560px; }
+    .hero h1 { font-size: clamp(1.95rem, 4.3vw, 3.3rem); line-height: 1.12; margin: 0 0 16px; font-weight: 900; }
+    .hero h1 span { background: linear-gradient(90deg, #ff7e29, #f25c05, #1abec2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: #cbd5e1; font-size: 1.03rem; margin: 0 0 22px; max-width: 560px; }
 
-    /* Perfectly Aligned FidoTown 4-Quadrant Hub */
+    /* FidoTown Hub */
     .fido-bezel {
-      width: 372px;
-      height: 372px;
-      margin: 0 auto;
-      padding: 10px;
-      border-radius: 36px;
+      width: 360px; height: 360px; margin: 0 auto; padding: 10px; border-radius: 34px;
       background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
       border: 1px solid rgba(255,255,255,0.14);
       box-shadow: 0 28px 70px rgba(0,0,0,0.55), 0 0 40px rgba(26,190,194,0.14);
       transition: transform 0.2s ease;
     }
-    .fido-hub {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: #f4f5f7;
-      border-radius: 28px;
-      box-shadow: inset 0 0 0 1px #dce0e8;
-      overflow: hidden;
-      user-select: none;
-    }
-    .fido-line-v {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: linear-gradient(90deg, #dfe2e7 50%, #ffffff 50%);
-      transform: translateX(-1px);
-    }
-    .fido-line-h {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(180deg, #dfe2e7 50%, #ffffff 50%);
-      transform: translateY(-1px);
-    }
-    .fido-quad {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
-      z-index: 2;
-    }
-    .fido-quad:hover { transform: scale(1.05); }
+    .fido-hub { position: relative; width: 100%; height: 100%; background: #f4f5f7; border-radius: 26px; overflow: hidden; user-select: none; }
+    .fido-line-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(90deg, #dfe2e7 50%, #fff 50%); transform: translateX(-1px); }
+    .fido-line-h { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: linear-gradient(180deg, #dfe2e7 50%, #fff 50%); transform: translateY(-1px); }
+    .fido-quad { position: absolute; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.14s ease; z-index: 2; }
     .fido-quad:active { transform: scale(0.91) !important; }
-    .fido-circle {
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #d6dae2, #ffffff);
-      padding: 5px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.16s ease;
-    }
-    .fido-circle-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: linear-gradient(180deg, #ffffff, #eceef3);
-      border: 1px solid #d4d8e0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #22252a;
-    }
-    .fido-quad:hover .fido-circle {
-      background: linear-gradient(135deg, var(--teal), var(--orange));
-    }
-    .fido-quad:active .fido-circle-inner {
-      background: radial-gradient(circle, #d4d9e2, #b4bcc8);
-    }
-    .fido-label { margin-top: 5px; font-size: 0.78rem; font-weight: 800; color: var(--orange); letter-spacing: 0.01em; }
+    .fido-circle { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #d6dae2, #fff); padding: 5px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; }
+    .fido-circle-inner { width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(180deg, #fff, #eceef3); border: 1px solid #d4d8e0; display: flex; align-items: center; justify-content: center; color: #22252a; }
+    .fido-label { margin-top: 4px; font-size: 0.76rem; font-weight: 800; color: var(--orange); }
     .fido-label.teal { color: var(--teal); }
-    /* Exact Dead-Center Crosshair Coordinates */
-    .q-top { top: 14px; left: 50%; margin-left: -35px; width: 70px; }
-    .q-bottom { bottom: 10px; left: 50%; margin-left: -31px; width: 62px; }
-    .q-left { left: 16px; top: 50%; margin-top: -31px; width: 70px; }
-    .q-right { right: 16px; top: 50%; margin-top: -31px; width: 62px; }
-
+    .q-top { top: 12px; left: 50%; margin-left: -34px; width: 68px; }
+    .q-bottom { bottom: 10px; left: 50%; margin-left: -30px; width: 60px; }
+    .q-left { left: 14px; top: 50%; margin-top: -30px; width: 68px; }
+    .q-right { right: 14px; top: 50%; margin-top: -30px; width: 60px; }
     .fido-center {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 132px;
-      height: 132px;
-      margin-top: -66px;
-      margin-left: -66px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.2), inset 0 0 0 8px #eef0f5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 4;
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: absolute; top: 50%; left: 50%; width: 128px; height: 128px; margin-top: -64px; margin-left: -64px;
+      border-radius: 50%; background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,0.2), inset 0 0 0 8px #eef0f5;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 4;
     }
-    .fido-center:hover { transform: scale(1.04); }
-    .fido-center:active { transform: scale(0.93); }
-    .fido-arc {
-      position: absolute;
-      inset: 4px;
-      border-radius: 50%;
-      border: 6px solid transparent;
-      border-top-color: var(--teal);
-      border-left-color: var(--teal);
-      animation: spinArc 7s linear infinite;
-    }
+    .fido-arc { position: absolute; inset: 4px; border-radius: 50%; border: 6px solid transparent; border-top-color: var(--teal); border-left-color: var(--teal); animation: spinArc 7s linear infinite; }
     @keyframes spinArc { to { transform: rotate(360deg); } }
-    .fido-center img { width: 38px; height: 38px; z-index: 2; }
-    .fido-center span { font-weight: 900; font-size: 1rem; color: #22252a; z-index: 2; margin-top: 2px; }
+    .fido-center img { width: 36px; height: 36px; z-index: 2; }
+    .fido-center span { font-weight: 900; font-size: 0.96rem; color: #22252a; z-index: 2; }
     .fido-center span b { color: var(--orange); }
 
-    /* FidoTown Part-2 2x4 Vibrant Orange Matrix (Exact 1180px alignment) */
     .orange-drawer {
-      margin-top: 40px;
-      background: linear-gradient(180deg, #ff6914, #e85000);
-      border-radius: 20px;
-      border: 1px solid #ff8c47;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      box-shadow: 0 22px 50px rgba(242, 92, 5, 0.32);
+      margin-top: 34px; background: linear-gradient(180deg, #ff6914, #e85000); border-radius: 20px; border: 1px solid #ff8c47;
+      padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); box-shadow: 0 22px 50px rgba(242, 92, 5, 0.32);
     }
-    .orange-tile {
-      padding: 20px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 14px;
-      cursor: pointer;
-      transition: background 0.14s, transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .orange-tile:hover { background: rgba(255,255,255,0.1); }
-    .orange-tile:active {
-      background: radial-gradient(circle, #8f2d00, #c94400);
-      transform: scale(0.94);
-    }
-    .orange-tile strong { margin-top: 8px; font-size: 0.78rem; letter-spacing: 0.08em; font-weight: 800; }
+    .orange-tile { padding: 18px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; cursor: pointer; transition: background 0.14s, transform 0.12s; text-align: center; }
+    .orange-tile:active { background: radial-gradient(circle, #8f2d00, #c94400); transform: scale(0.94); }
+    .orange-tile strong { margin-top: 8px; font-size: 0.76rem; letter-spacing: 0.06em; font-weight: 800; }
 
-    /* Interactive Demo Bar */
-    .demo-strip {
-      margin-top: 24px;
-      background: rgba(34, 37, 46, 0.9);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px;
-      padding: 18px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      backdrop-filter: blur(10px);
-    }
-    .demo-chip {
-      background: rgba(26, 190, 194, 0.12);
-      border: 1px solid rgba(26, 190, 194, 0.35);
-      color: #d8fafb;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s;
-    }
-    .demo-chip:hover { background: rgba(242,92,5,0.22); border-color: var(--orange); color: #fff; }
-    .demo-chip:active { transform: scale(0.94); }
-
-    /* Live User Pill */
-    .user-pill {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      background: #2e323d;
-      border: 1px solid #484e5e;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .user-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+    .user-pill { display: none; align-items: center; gap: 7px; background: #2e323d; border: 1px solid #484e5e; padding: 5px 10px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; font-weight: 700; }
+    .user-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
     .user-pill .bal { color: var(--teal); font-weight: 900; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; z-index: 90; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal-panel { width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto; background: var(--bg-carbon-2); border: 1px solid var(--border-dark); border-radius: 20px; padding: 24px; }
+    .modal-panel { width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto; background: var(--bg-carbon-2); border: 1px solid var(--border-dark); border-radius: 20px; padding: 22px; }
     .cursor-tab-btn { background: transparent; border: 1px solid var(--border-dark); color: #ccc; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .cursor-tab-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
-    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
-    .toast { background: #22252e; color: #fff; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 10px; opacity: 0; transform: translateY(10px); transition: all 0.25s; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+    .toast-container { position: fixed; bottom: 20px; right: 20px; left: 20px; pointer-events: none; z-index: 120; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .toast { background: #22252e; color: #fff; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 10px; opacity: 0; transform: translateY(10px); transition: all 0.25s; max-width: 440px; }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 920px) {
+    @media (max-width: 900px) {
       .hero-grid { grid-template-columns: 1fr; text-align: center; }
       .hero p { margin-left: auto; margin-right: auto; }
-      .fido-bezel { width: 332px; height: 332px; }
+      .hero-cta-row { justify-content: center !important; }
+      .fido-bezel { width: 300px; height: 300px; }
+      .fido-circle { width: 52px; height: 52px; }
+      .q-left, .q-right { margin-top: -26px; }
+      .fido-center { width: 112px; height: 112px; margin-top: -56px; margin-left: -56px; }
       .orange-drawer { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
@@ -582,20 +469,31 @@
       <a class="pd-brand" href="/"><img src="assets/pocketdev-logo-512.png" alt="PocketDev" /><span>pocket<span class="dev">dev</span></span></a>
       <nav class="pd-links">
         <a href="#hub" class="active" onclick="playFidoFeedback('click')">Hub</a>
-        <a href="/blog.html" onclick="playFidoFeedback('click')">Blog &amp; Guides</a>
-        <a href="/about.html" onclick="playFidoFeedback('click')">About</a>
+        <a href="#desktop" onclick="playFidoFeedback('click')">Desktop App</a>
+        <a href="#studio" onclick="playFidoFeedback('click')">Web Studio</a>
+        <a href="/blog.html" onclick="playFidoFeedback('click')">Blog</a>
         <a href="/contact.html" onclick="playFidoFeedback('click')">Contact</a>
-        <a href="/privacy.html" onclick="playFidoFeedback('click')">Privacy</a>
       </nav>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button class="pd-btn pd-btn-teal auth-logged-out" style="padding:8px 14px;font-size:0.84rem;" onclick="signInWithGoogle()">Sign In</button>
+      <div class="pd-nav-right">
+        <button class="pd-btn pd-btn-teal auth-logged-out" style="padding:7px 13px;font-size:0.82rem;" onclick="signInWithGoogle()">Sign In</button>
         <div class="user-pill auth-logged-in" onclick="openDashboard()">
           <span class="dot"></span>
-          <span class="user-display-name" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">User</span>
+          <span class="user-display-name" style="max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">User</span>
           <span style="opacity:0.4;">|</span>
           <span class="bal balance-display" data-short="1">$0.00</span>
         </div>
+        <button class="pd-menu-toggle" aria-label="Menu" onclick="document.getElementById('mobileDrawer').classList.toggle('open'); playFidoFeedback('click');">☰</button>
       </div>
+    </div>
+    <div id="mobileDrawer" class="pd-mobile-drawer">
+      <a href="#hub" onclick="this.parentElement.classList.remove('open')">⚡ Hub &amp; Features</a>
+      <a href="#desktop" onclick="this.parentElement.classList.remove('open')">💻 Desktop App (Win &amp; Mac)</a>
+      <a href="#studio" onclick="this.parentElement.classList.remove('open')">🚀 Web Agentic Studio</a>
+      <a href="#polar" onclick="this.parentElement.classList.remove('open')">💳 Top Up Balance</a>
+      <a href="/blog.html">📚 Blog &amp; Guides</a>
+      <a href="/about.html">ℹ️ About</a>
+      <a href="/contact.html">✉️ Contact</a>
+      <a href="/privacy.html">🔒 Privacy Policy</a>
     </div>
   </header>
 
@@ -604,54 +502,43 @@
     <div class="hero-inner">
       <div class="hero-grid">
         <div>
-          <div class="hero-badge">⚡ Next-Gen Agentic AI Studio for Android</div>
+          <div class="hero-badge">⚡ Agentic AI for Android, Windows &amp; macOS</div>
           <h1>Speak in Any Language.<br/>Build <span>Real APKs, Apps &amp; Media</span>.</h1>
-          <p>PocketDev turns your smartphone into a full AI engineering studio. Create signed installable Android APKs, websites, Imagen 3 visuals, Veo videos, Excel sheets &amp; slide decks—with live voice &amp; loudspeaker replies.</p>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:inherit;">
-            <a href="https://play.google.com/store/apps/details?id=com.pocketdev.ai.appbuilder" target="_blank" rel="noopener" class="pd-btn pd-btn-orange" onclick="playFidoFeedback('confirm')">Install on Google Play</a>
-            <a href="/blog/build-android-apk-on-phone-with-ai.html" class="pd-btn pd-btn-teal" onclick="playFidoFeedback('hub')">How APK Builder Works</a>
+          <p>PocketDev turns your smartphone and desktop into a unified Agentic AI engineering studio. Build signed Android APKs, attach local folders, run terminal commands, and sync your balance across all devices.</p>
+          <div class="hero-cta-row" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="https://play.google.com/store/apps/details?id=com.pocketdev.ai.appbuilder" target="_blank" rel="noopener" class="pd-btn pd-btn-orange" onclick="playFidoFeedback('confirm')">Android App (Play Store)</a>
+            <a href="#desktop" class="pd-btn pd-btn-teal" onclick="playFidoFeedback('hub')">Download Desktop (Win / Mac)</a>
           </div>
         </div>
 
-        <!-- Perfectly Aligned Interactive FidoTown 4-Quadrant Hub -->
         <div class="fido-bezel" id="fidoBezel">
           <div class="fido-hub">
             <div class="fido-line-v"></div>
             <div class="fido-line-h"></div>
-
-            <!-- Top: Workspace -->
-            <div class="fido-quad q-top" onclick="playFidoFeedback('hub'); triggerDemo('Workspace: Ready to build APKs, websites & AI code from voice!');">
+            <div class="fido-quad q-top" onclick="playFidoFeedback('hub'); window.location='#studio';">
               <div class="fido-circle"><div class="fido-circle-inner">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </div></div>
               <span class="fido-label">workspace</span>
             </div>
-
-            <!-- Left: Dashboard -->
             <div class="fido-quad q-left" onclick="playFidoFeedback('hub'); openDashboard();">
               <div class="fido-circle"><div class="fido-circle-inner" style="color:#1ABEC2;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
               </div></div>
               <span class="fido-label teal">dashboard</span>
             </div>
-
-            <!-- Right: Projects -->
-            <div class="fido-quad q-right" onclick="playFidoFeedback('hub'); window.location='/blog/build-android-apk-on-phone-with-ai.html';">
+            <div class="fido-quad q-right" onclick="playFidoFeedback('hub'); window.location='#desktop';">
               <div class="fido-circle"><div class="fido-circle-inner">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
               </div></div>
               <span class="fido-label">projects</span>
             </div>
-
-            <!-- Bottom: Wallet -->
-            <div class="fido-quad q-bottom" onclick="playFidoFeedback('hub'); openDashboard();">
+            <div class="fido-quad q-bottom" onclick="playFidoFeedback('hub'); window.location='#polar';">
               <div class="fido-circle"><div class="fido-circle-inner">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11"/></svg>
               </div></div>
               <span class="fido-label">wallet</span>
             </div>
-
-            <!-- Center Elevated Disc -->
             <div class="fido-center" onclick="playFidoFeedback('confirm'); openDashboard();">
               <div class="fido-arc"></div>
               <img src="assets/pocketdev-logo-512.png" alt="PocketDev Hub" />
@@ -661,60 +548,120 @@
         </div>
       </div>
 
-      <!-- FidoTown Part-2 2x4 Vibrant Orange Tactile Matrix -->
+      <!-- 2x4 Vibrant Orange Matrix -->
       <div class="orange-drawer" id="features">
         <div class="orange-tile" onclick="playFidoFeedback('confirm'); window.location='/blog/build-android-apk-on-phone-with-ai.html';">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
           <strong>APK BUILDER</strong>
         </div>
         <div class="orange-tile" onclick="playFidoFeedback('confirm'); window.location='/blog/multilingual-voice-ai-app-development.html';">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
           <strong>VOICE &amp; LOUD AI</strong>
         </div>
-        <div class="orange-tile" onclick="playFidoFeedback('confirm'); window.location='/blog/ai-image-video-pdf-office-automation-mobile.html';">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-          <strong>HD IMAGES &amp; VEO</strong>
+        <div class="orange-tile" onclick="playFidoFeedback('confirm'); window.location='#desktop';">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <strong>WIN &amp; MAC DESKTOP</strong>
         </div>
-        <div class="orange-tile" onclick="playFidoFeedback('confirm'); triggerDemo('Live Camera AI analyzes real-world code, hardware & documents!');">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
-          <strong>CAMERA AI</strong>
-        </div>
-        <div class="orange-tile" onclick="playFidoFeedback('click'); openDashboard();">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11"/></svg>
-          <strong>LIVE WALLET</strong>
-        </div>
-        <div class="orange-tile" onclick="playFidoFeedback('click'); window.location='/blog/pocketdev-vs-traditional-no-code-builders.html';">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          <strong>FULL SOURCE ZIP</strong>
+        <div class="orange-tile" onclick="playFidoFeedback('confirm'); window.location='#studio';">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <strong>LOCAL FOLDER AI</strong>
         </div>
         <div class="orange-tile" onclick="playFidoFeedback('click'); window.location='/blog/ai-image-video-pdf-office-automation-mobile.html';">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <strong>EXCEL &amp; SLIDES</strong>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <strong>HD IMAGES &amp; VEO</strong>
+        </div>
+        <div class="orange-tile" onclick="playFidoFeedback('click'); openDashboard();">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11"/></svg>
+          <strong>SYNCED BALANCE</strong>
+        </div>
+        <div class="orange-tile" onclick="playFidoFeedback('click'); window.location='#polar';">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          <strong>DIRECT TOP-UP</strong>
         </div>
         <div class="orange-tile" onclick="playFidoFeedback('click'); window.location='/blog/android-16-kb-page-size-play-billing-9-guide.html';">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
-          <strong>PLAY BILLING 9</strong>
-        </div>
-      </div>
-
-      <!-- Interactive Global Voice Prompt Preview Bar -->
-      <div class="demo-strip">
-        <div style="font-size:0.9rem;color:#e5e7eb;">
-          <strong style="color:var(--teal);">Try Tactile Sound &amp; Global Intent:</strong>
-          <span id="demoOutput" style="color:var(--text-muted);margin-left:8px;">Tap any language prompt to preview PocketDev AI routing</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="demo-chip" onclick="playFidoFeedback('hub'); triggerDemo('🇺🇸 Build Trading Bot APK → Signed Trading_Bot.apk created!')">🇺🇸 Build APK</button>
-          <button class="demo-chip" onclick="playFidoFeedback('hub'); triggerDemo('🇫🇷 Dessine un chat mignon → Imagen 3 HD Artwork + French voice!')">🇫🇷 Français</button>
-          <button class="demo-chip" onclick="playFidoFeedback('hub'); triggerDemo('🇵🇰 Aik pyari billi ki tasveer bna do → Imagen 3 + Urdu Loudspeaker!')">🇵🇰 اردو / Urdu</button>
-          <button class="demo-chip" onclick="playFidoFeedback('hub'); triggerDemo('🇨🇳 画一只漂亮的猫 → Imagen 3 HD + Chinese caption!')">🇨🇳 中文</button>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          <strong>AUTO-UPDATES</strong>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Desktop App Downloads (Always Visible on Front Page: Windows & macOS) -->
+  <section class="pd-container" id="desktop">
+    <div class="pd-card" style="background:linear-gradient(135deg,#22252e,#191c24);border-color:rgba(26,190,194,0.35);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:center;">
+        <div>
+          <span style="color:var(--teal);font-weight:800;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;">Cursor / Antigravity-Style Desktop Agent</span>
+          <h2 style="margin:6px 0 10px;font-size:1.85rem;">PocketDev <span style="color:var(--orange)">Desktop Studio</span> (Win &amp; Mac)</h2>
+          <p style="color:var(--text-muted);margin:0 0 16px;">Attach any local folder on your PC or MacBook, let PocketDev Agentic AI edit files directly on disk, run terminal commands, and auto-sync the newest AI models &amp; your Polar/Google balance (with <strong>Help → Last Updated</strong>).</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/downloads/PocketDev_Desktop_Windows.bat" download class="pd-btn pd-btn-orange" onclick="playFidoFeedback('confirm')">🪟 Download for Windows</a>
+            <a href="/downloads/PocketDev_Desktop_Mac.command" download class="pd-btn pd-btn-teal" onclick="playFidoFeedback('confirm')">🍎 Download for macOS</a>
+            <a href="/downloads/pocketdev-desktop-studio.mjs" download class="pd-btn pd-btn-teal" onclick="playFidoFeedback('click')">⚙️ Studio Core (.mjs)</a>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin:10px 0 0;">Requires Node.js LTS. On macOS, run <code>chmod +x PocketDev_Desktop_Mac.command</code> then double-click.</p>
+        </div>
+        <div class="pd-card" style="background:#111216;font-family:'JetBrains Mono',monospace;font-size:0.8rem;">
+          <div style="color:var(--teal);margin-bottom:8px;">⚡ PocketDev Desktop v25.3.5 • Live Cloud Models</div>
+          <div style="color:#9ca3af;">&gt; Attached: ~/Projects/MyApp</div>
+          <div style="color:#fff;">&gt; AI writing src/App.tsx &amp; tests…</div>
+          <div style="color:var(--orange);">&gt; Running: npm test (14 passed)</div>
+          <div style="color:var(--teal);margin-top:6px;">✓ Auto-updated from /gemini/config</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Web Agentic Studio (Attach Local Folder Right in Browser) -->
+  <section class="pd-container" id="studio" style="padding-top:10px;">
+    <div class="pd-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;font-size:1.55rem;">Web <span style="color:var(--teal)">Agentic AI</span> Studio</h2>
+          <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.9rem;">Sign in with your Google account to use your synced balance, attach a local folder, and write files directly.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="webAttachedBadge" style="font-size:0.8rem;color:var(--teal);font-weight:700;"></span>
+          <button class="pd-btn pd-btn-teal" style="padding:8px 14px;font-size:0.84rem;" onclick="pickWebFolder()">📁 Attach Local Folder</button>
+        </div>
+      </div>
+      <textarea id="webAgentPrompt" rows="3" placeholder="Ask PocketDev AI to build an app, edit files in your attached folder, or solve any task in any language…" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border-dark);background:#111216;color:#fff;font-family:inherit;font-size:0.95rem;"></textarea>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+        <button class="pd-btn pd-btn-orange" onclick="runWebAgent()">⚡ Run Agentic AI</button>
+        <button class="pd-btn pd-btn-teal" onclick="openDashboard()">📊 View Balance &amp; Transactions</button>
+      </div>
+      <pre id="webAgentOutput" style="margin-top:14px;padding:14px;background:#111216;border-radius:12px;border:1px solid var(--border-dark);max-height:260px;overflow-y:auto;white-space:pre-wrap;font-size:0.84rem;color:#d1d5db;">Ready. Sign in with Google to run prompts with your live synced balance.</pre>
+    </div>
+  </section>
+
+  <!-- Polar.sh Direct Top-Up Pricing (Web, Windows & macOS) -->
+  <section class="pd-container" id="polar" style="padding-top:10px;">
+    <h2 style="margin:0 0 8px;font-size:1.75rem;">Direct Top-Up via <span style="color:var(--orange)">Polar.sh</span> (Web &amp; Desktop)</h2>
+    <p style="color:var(--text-muted);margin:0 0 18px;">Top up once with the same email you use in PocketDev — your balance unlocks Android, Web, Windows, and macOS automatically.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+      <div class="pd-card">
+        <span style="color:var(--teal);font-weight:800;font-size:0.78rem;">STARTER PACK</span>
+        <div style="font-size:2rem;font-weight:900;color:var(--orange);margin:6px 0;">$5</div>
+        <p style="color:var(--text-muted);font-size:0.86rem;">Ideal for trying Desktop Agentic AI, code builds &amp; HD artwork.</p>
+        <a href="/contact.html" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $5</a>
+      </div>
+      <div class="pd-card" style="border-color:var(--orange);">
+        <span style="color:var(--orange);font-weight:800;font-size:0.78rem;">MOST POPULAR • BUILDER</span>
+        <div style="font-size:2rem;font-weight:900;color:#fff;margin:6px 0;">$15</div>
+        <p style="color:var(--text-muted);font-size:0.86rem;">Full projects, APK builds, local folder edits &amp; Veo clips across devices.</p>
+        <a href="/contact.html" class="pd-btn pd-btn-orange" style="width:100%;" onclick="playFidoFeedback('confirm')">Top Up $15</a>
+      </div>
+      <div class="pd-card">
+        <span style="color:var(--teal);font-weight:800;font-size:0.78rem;">POWER STUDIO</span>
+        <div style="font-size:2rem;font-weight:900;color:var(--orange);margin:6px 0;">$39</div>
+        <p style="color:var(--text-muted);font-size:0.86rem;">Heavy daily coding, multi-file refactors &amp; priority cloud failover.</p>
+        <a href="/contact.html" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $39</a>
+      </div>
+    </div>
+  </section>
+
   <!-- Native Google AdSense Responsive Unit -->
-  <div class="pd-container" style="padding-top:14px;padding-bottom:10px;">
+  <div class="pd-container" style="padding-top:10px;padding-bottom:10px;">
     <div class="pd-ad-slot">
       <span class="pd-ad-label">Advertisement</span>
       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8661538987218500" data-ad-format="auto" data-full-width-responsive="true"></ins>
@@ -722,45 +669,23 @@
     </div>
   </div>
 
-  <!-- Featured Engineering & AI Guides (SEO + AI Overviews) -->
+  <!-- Featured Blog Guides -->
   <section class="pd-container">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-      <h2 style="margin:0;font-size:1.85rem;">Featured <span style="color:var(--teal)">AI &amp; Mobile Dev</span> Guides</h2>
+      <h2 style="margin:0;font-size:1.75rem;">Featured <span style="color:var(--teal)">AI &amp; Dev</span> Guides</h2>
       <a href="/blog.html" class="pd-btn pd-btn-teal" style="padding:8px 16px;" onclick="playFidoFeedback('click')">View All 5 Guides &rarr;</a>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
-      <article class="pd-card" onclick="playFidoFeedback('click')">
-        <h3 style="margin-top:0;font-size:1.15rem;"><a href="/blog/build-android-apk-on-phone-with-ai.html" style="color:#fff;">Build &amp; Install Real APKs on Your Phone Using AI</a></h3>
-        <p style="color:var(--text-muted);font-size:0.9rem;">How PocketDev's on-device APK compiler and v1/v2/v3 signer turns prompts into installable Android apps.</p>
-      </article>
-      <article class="pd-card" onclick="playFidoFeedback('click')">
-        <h3 style="margin-top:0;font-size:1.15rem;"><a href="/blog/multilingual-voice-ai-app-development.html" style="color:#fff;">Voice-to-App in Any Language (Global AI Routing)</a></h3>
-        <p style="color:var(--text-muted);font-size:0.9rem;">Speak naturally in Urdu, English, French, German, Arabic, or Chinese and hear loudspeaker responses.</p>
-      </article>
-      <article class="pd-card" onclick="playFidoFeedback('click')">
-        <h3 style="margin-top:0;font-size:1.15rem;"><a href="/blog/android-16-kb-page-size-play-billing-9-guide.html" style="color:#fff;">Play Billing 9, Gradle 9 &amp; 16 KB Page-Size Guide</a></h3>
-        <p style="color:var(--text-muted);font-size:0.9rem;">Modern Android engineering standards for Google Play Console compliance in 2026 and beyond.</p>
-      </article>
+      <article class="pd-card"><h3 style="margin-top:0;font-size:1.12rem;"><a href="/blog/build-android-apk-on-phone-with-ai.html" style="color:#fff;">Build &amp; Install Real APKs on Your Phone Using AI</a></h3><p style="color:var(--text-muted);font-size:0.9rem;">On-device APK compiler and v1/v2/v3 signer.</p></article>
+      <article class="pd-card"><h3 style="margin-top:0;font-size:1.12rem;"><a href="/blog/multilingual-voice-ai-app-development.html" style="color:#fff;">Voice-to-App in Any Language (Global AI Routing)</a></h3><p style="color:var(--text-muted);font-size:0.9rem;">Speak naturally in any language with loudspeaker replies.</p></article>
+      <article class="pd-card"><h3 style="margin-top:0;font-size:1.12rem;"><a href="/blog/android-16-kb-page-size-play-billing-9-guide.html" style="color:#fff;">Play Billing 9, Gradle 9 &amp; 16 KB Page-Size Guide</a></h3><p style="color:var(--text-muted);font-size:0.9rem;">Modern Google Play compliance checklist.</p></article>
     </div>
   </section>
 
-  <!-- FAQ Section for Google AI Overviews -->
-  <section class="pd-container">
-    <div class="pd-card">
-      <h2 style="margin-top:0;">Frequently Asked Questions</h2>
-      <h3>Can PocketDev AI build real installable Android APKs on a phone?</h3>
-      <p style="color:var(--text-muted);">Yes. PocketDev includes an on-device APK compiler and v1/v2/v3 signer that packages your AI-generated app into a signed <code>.apk</code> inside your Project folder ready for Android's PackageInstaller.</p>
-      <h3>Which languages does PocketDev Voice AI support?</h3>
-      <p style="color:var(--text-muted);">PocketDev supports multilingual prompts and speech in English, Urdu, French, German, Spanish, Arabic, Chinese, Japanese, Russian, and more—with full-volume loudspeaker replies.</p>
-      <h3>How can I contact support?</h3>
-      <p style="color:var(--text-muted);">Email us anytime at <a href="mailto:support@consultways.com">support@consultways.com</a> or visit our <a href="/contact.html">Contact page</a>.</p>
-    </div>
-  </section>
-
-  <!-- Live User Dashboard Modal -->
+  <!-- Live User Dashboard Modal (Balance + Transactions + Usage Chart) -->
   <div class="modal-backdrop" id="dashboardModal">
     <div class="modal-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
         <div style="display:flex;align-items:center;gap:12px;">
           <img class="user-avatar" src="assets/pocketdev-logo-512.png" alt="Avatar" style="width:42px;height:42px;border-radius:50%;" />
           <div>
@@ -774,29 +699,25 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
         <button id="cursor-btn-overview" class="cursor-tab-btn active" onclick="switchCursorTab('overview')">Overview</button>
+        <button id="cursor-btn-txns" class="cursor-tab-btn" onclick="switchCursorTab('txns')">Transactions</button>
         <button id="cursor-btn-usage" class="cursor-tab-btn" onclick="switchCursorTab('usage')">Usage Chart</button>
       </div>
 
       <div id="cursor-tab-overview" class="cursor-tab-content">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px;">
-          <div class="pd-card" style="padding:14px;">
-            <span style="font-size:0.78rem;color:var(--text-muted);">Live Balance</span>
-            <strong class="balance-display" style="display:block;font-size:1.6rem;color:var(--orange);">$0.0000</strong>
-            <div style="height:5px;background:#333;border-radius:4px;margin-top:6px;"><div id="cursor-balance-bar" style="height:100%;width:0%;background:var(--teal);border-radius:4px;"></div></div>
-          </div>
-          <div class="pd-card" style="padding:14px;">
-            <span style="font-size:0.78rem;color:var(--text-muted);">Total Requests</span>
-            <strong id="cursor-stat-requests" style="display:block;font-size:1.6rem;color:var(--teal);">0</strong>
-            <span id="cursor-fast-requests" style="font-size:0.76rem;color:var(--text-muted);">0 / 500 included</span>
-          </div>
-          <div class="pd-card" style="padding:14px;">
-            <span style="font-size:0.78rem;color:var(--text-muted);">Tokens Used</span>
-            <strong id="cursor-stat-tokens" style="display:block;font-size:1.6rem;">0.0K</strong>
-            <span onclick="copyUserUid()" style="font-size:0.72rem;color:var(--teal);cursor:pointer;">UID: <span id="cursor-uid-val">—</span></span>
-          </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+          <div class="pd-card" style="padding:14px;"><span style="font-size:0.78rem;color:var(--text-muted);">Live Balance</span><strong class="balance-display" style="display:block;font-size:1.6rem;color:var(--orange);">$0.0000</strong><div style="height:5px;background:#333;border-radius:4px;margin-top:6px;"><div id="cursor-balance-bar" style="height:100%;width:0%;background:var(--teal);border-radius:4px;"></div></div></div>
+          <div class="pd-card" style="padding:14px;"><span style="font-size:0.78rem;color:var(--text-muted);">Total Requests</span><strong id="cursor-stat-requests" style="display:block;font-size:1.6rem;color:var(--teal);">0</strong><span id="cursor-fast-requests" style="font-size:0.76rem;color:var(--text-muted);">0 / 500 included</span></div>
+          <div class="pd-card" style="padding:14px;"><span style="font-size:0.78rem;color:var(--text-muted);">Tokens Used</span><strong id="cursor-stat-tokens" style="display:block;font-size:1.6rem;">0.0K</strong><span onclick="copyUserUid()" style="font-size:0.72rem;color:var(--teal);cursor:pointer;">UID: <span id="cursor-uid-val">—</span></span></div>
         </div>
+      </div>
+
+      <div id="cursor-tab-txns" class="cursor-tab-content" style="display:none;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+          <thead><tr style="border-bottom:1px solid var(--border-dark);text-align:left;"><th style="padding:8px;">Description</th><th style="padding:8px;">Amount</th><th style="padding:8px;">Date</th></tr></thead>
+          <tbody id="webTxnTableBody"></tbody>
+        </table>
       </div>
 
       <div id="cursor-tab-usage" class="cursor-tab-content" style="display:none;">
@@ -813,27 +734,9 @@
 
   <footer class="pd-footer">
     <div class="pd-footer-grid">
-      <div>
-        <h4>PocketDev AI</h4>
-        <p>Mobile-first Agentic AI studio for Android APKs, code, HD media, and office automation. Operated by ConsultWays.</p>
-      </div>
-      <div>
-        <h4>Product</h4>
-        <ul>
-          <li><a href="https://play.google.com/store/apps/details?id=com.pocketdev.ai.appbuilder" target="_blank" rel="noopener">Google Play App</a></li>
-          <li><a href="/blog.html">Blog &amp; Engineering Guides</a></li>
-          <li><a href="/sitemap.xml">XML Sitemap</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Company &amp; Legal</h4>
-        <ul>
-          <li><a href="/about.html">About Us</a></li>
-          <li><a href="/contact.html">Contact (support@consultways.com)</a></li>
-          <li><a href="/privacy.html">Privacy Policy</a></li>
-          <li><a href="/terms.html">Terms of Service</a></li>
-        </ul>
-      </div>
+      <div><h4>PocketDev AI</h4><p>Agentic AI studio for Android, Windows &amp; macOS. Operated by ConsultWays.</p></div>
+      <div><h4>Downloads &amp; Guides</h4><ul><li><a href="https://play.google.com/store/apps/details?id=com.pocketdev.ai.appbuilder" target="_blank" rel="noopener">Android App (Google Play)</a></li><li><a href="/downloads/PocketDev_Desktop_Windows.bat" download>Windows Desktop App</a></li><li><a href="/downloads/PocketDev_Desktop_Mac.command" download>macOS Desktop App</a></li><li><a href="/blog.html">Blog &amp; Guides</a></li></ul></div>
+      <div><h4>Company &amp; Legal</h4><ul><li><a href="/about.html">About Us</a></li><li><a href="/contact.html">Contact (support@consultways.com)</a></li><li><a href="/privacy.html">Privacy Policy</a></li><li><a href="/terms.html">Terms of Service</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul></div>
     </div>
     <div class="pd-footer-bottom">
       <span>&copy; 2026 PocketDev AI &bull; ConsultWays (<a href="mailto:support@consultways.com">support@consultways.com</a>)</span>
@@ -842,56 +745,31 @@
   </footer>
 
   <script>
-    // Futuristic WebAudio Synthesizer + Mobile Haptic Feedback
     let audioCtx = null;
     function playFidoFeedback(type = "click") {
       try {
-        if (navigator.vibrate) {
-          navigator.vibrate(type === "confirm" ? [18, 25, 22] : 16);
-        }
+        if (navigator.vibrate) navigator.vibrate(type === "confirm" ? [18, 25, 22] : 16);
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         if (type === "hub") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(1120, now + 0.08);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.09);
+          osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(1120, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.09);
         } else if (type === "confirm") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(660, now);
-          osc.frequency.setValueAtTime(990, now + 0.045);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.11);
+          osc.type = "sine"; osc.frequency.setValueAtTime(660, now); osc.frequency.setValueAtTime(990, now + 0.045);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.11);
         } else {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(940, now);
-          osc.frequency.exponentialRampToValueAtTime(1480, now + 0.036);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.045);
+          osc.type = "sine"; osc.frequency.setValueAtTime(940, now); osc.frequency.exponentialRampToValueAtTime(1480, now + 0.036);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.045);
         }
       } catch (_) {}
     }
 
-    function triggerDemo(text) {
-      const out = document.getElementById("demoOutput");
-      if (out) {
-        out.style.color = "#1ABEC2";
-        out.style.fontWeight = "700";
-        out.textContent = text;
-      }
-    }
-
-    // 3D Magnetic Tilt on FidoTown Hub Bezel
     const bezel = document.getElementById("fidoBezel");
     if (bezel) {
       bezel.addEventListener("mousemove", (e) => {
@@ -900,20 +778,16 @@
         const dy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
         bezel.style.transform = `perspective(700px) rotateY(${dx * 6}deg) rotateX(${-dy * 6}deg)`;
       });
-      bezel.addEventListener("mouseleave", () => {
-        bezel.style.transform = "perspective(700px) rotateY(0deg) rotateX(0deg)";
-      });
+      bezel.addEventListener("mouseleave", () => { bezel.style.transform = "perspective(700px) rotateY(0deg) rotateX(0deg)"; });
     }
 
-    // Next-Gen Neural Particle & Speed Streak Canvas
     (function initNeuralCanvas() {
       const c = document.getElementById("neuralCanvas");
       if (!c) return;
       const ctx = c.getContext("2d");
       let w, h;
-      const pts = Array.from({ length: 38 }, (_, i) => ({
-        x: Math.random(), y: Math.random(),
-        vx: (Math.random() - 0.5) * 0.0007, vy: (Math.random() - 0.5) * 0.0007,
+      const pts = Array.from({ length: 34 }, (_, i) => ({
+        x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.0007, vy: (Math.random() - 0.5) * 0.0007,
         r: 1.5 + (i % 3), teal: i % 2 === 0
       }));
       function resize() { w = c.width = c.offsetWidth; h = c.height = c.offsetHeight; }
@@ -922,23 +796,14 @@
         ctx.clearRect(0, 0, w, h);
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
-          p.x = (p.x + p.vx + 1) % 1;
-          p.y = (p.y + p.vy + 1) % 1;
+          p.x = (p.x + p.vx + 1) % 1; p.y = (p.y + p.vy + 1) % 1;
           const px = p.x * w, py = p.y * h;
-          ctx.beginPath();
-          ctx.arc(px, py, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.teal ? "rgba(26,190,194,0.55)" : "rgba(242,92,5,0.55)";
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.teal ? "rgba(26,190,194,0.55)" : "rgba(242,92,5,0.55)"; ctx.fill();
           for (let j = i + 1; j < pts.length; j++) {
-            const q = pts[j];
-            const qx = q.x * w, qy = q.y * h;
+            const q = pts[j]; const qx = q.x * w, qy = q.y * h;
             const d = Math.hypot(px - qx, py - qy);
-            if (d < 130) {
-              ctx.beginPath();
-              ctx.moveTo(px, py); ctx.lineTo(qx, qy);
-              ctx.strokeStyle = `rgba(26,190,194,${0.14 * (1 - d / 130)})`;
-              ctx.stroke();
-            }
+            if (d < 130) { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.strokeStyle = `rgba(26,190,194,${0.14 * (1 - d / 130)})`; ctx.stroke(); }
           }
         }
         requestAnimationFrame(frame);
