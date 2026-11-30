@@ -70,7 +70,7 @@ const HTML_UI = `<!DOCTYPE html>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <button class="teal" onclick="showHelpModal()">Help &amp; Updates</button>
     <a href="https://pocketdevapp.com/#polar" target="_blank" style="text-decoration:none"><button>Top Up (Polar)</button></a>
-    <div class="pill"><span class="dot"></span><span id="modelBadge">Checking AI…</span></div>
+    <div class="pill"><span class="dot"></span><select id="modelSelect" onchange="currentModel=this.value" style="background:transparent;border:none;color:#fff;font-weight:700;font-size:.8rem;padding:0;width:auto;cursor:pointer;outline:none"><option value="gemini-4.0-hydrogen" style="background:#1e2027">Gemini 4.0 Hydrogen</option></select></div>
   </div>
 </header>
 <div class="main">
@@ -181,8 +181,12 @@ const HTML_UI = `<!DOCTYPE html>
       const c = await api("${BACKEND}/gemini/config");
       currentModel = c.activeTextModel || "gemini-4.0-hydrogen";
       lastUpdated = c.updatedAt ? c.updatedAt.slice(0,10) : lastUpdated;
-      document.getElementById("modelBadge").textContent = currentModel + " (Live)";
-    }catch(_){ document.getElementById("modelBadge").textContent = "gemini-4.0-hydrogen (Auto)"; }
+      const sel = document.getElementById("modelSelect");
+      if (sel && Array.isArray(c.availableModels) && c.availableModels.length) {
+        sel.innerHTML = c.availableModels.map(m => '<option value="'+escHtml(m.id)+'" style="background:#1e2027">' + escHtml(m.label || m.id) + (m.isDefault ? ' (Default)' : '') + '</option>').join("");
+        sel.value = currentModel;
+      }
+    }catch(_){}
   }
   async function loadTree(){
     const d = await api("/api/tree");

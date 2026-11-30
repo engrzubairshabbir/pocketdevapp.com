@@ -102,9 +102,12 @@
     <section id="pane-workspace" class="tab-pane active">
       <div class="card" style="padding:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="color:var(--teal);font-size:.82rem;">⚡ POCKETDEV WORKSPACE · Gemini 4.0 Hydrogen</strong>
+          <strong style="color:var(--teal);font-size:.82rem;">⚡ POCKETDEV WORKSPACE</strong>
           <button class="btn btn-teal" style="width:auto;padding:5px 10px;font-size:.74rem;" onclick="clearChat()">+ New Chat</button>
         </div>
+        <select id="wsModelSelect" style="width:100%;margin-bottom:8px;background:#1A1D24;color:#fff;border:1px solid rgba(26,190,194,.45);border-radius:10px;padding:7px 10px;font-size:.82rem;font-weight:700;">
+          <option value="gemini-4.0-hydrogen">Gemini 4.0 Hydrogen (Default)</option>
+        </select>
         <div id="wsResponse" style="max-height:48vh;overflow-y:auto;padding-right:4px;">
           <div class="msg-ai">⚡ <strong>PocketDev AI Ready!</strong> Ask anything in English, Urdu, French, Arabic, or any language.</div>
         </div>
@@ -334,7 +337,8 @@
       thread.scrollTop = thread.scrollHeight;
       document.getElementById('wsImageBox').innerHTML = '';
       const token = await user.getIdToken();
-      const res = await fetch(BACKEND + '/gemini/generateContent?model=gemini-4.0-hydrogen', {
+      const chosenModel = document.getElementById('wsModelSelect')?.value || 'auto';
+      const res = await fetch(BACKEND + '/gemini/generateContent?model=' + encodeURIComponent(chosenModel), {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
@@ -366,6 +370,17 @@
         : '<div class="card" style="color:#9CA3AF">No projects yet — ask PocketDev AI in Workspace!</div>';
     }
     renderProjects();
+    (async function loadPwaModels(){
+      try {
+        const r = await fetch(BACKEND + '/gemini/config');
+        const c = await r.json();
+        const sel = document.getElementById('wsModelSelect');
+        if (sel && Array.isArray(c.availableModels) && c.availableModels.length) {
+          sel.innerHTML = c.availableModels.map(m => `<option value="${escHtml(m.id)}">${escHtml(m.label || m.id)}${m.isDefault ? ' (Default)' : ''}</option>`).join('');
+          if (c.activeTextModel) sel.value = c.activeTextModel;
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

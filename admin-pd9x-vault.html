@@ -65,7 +65,7 @@
     <header>
       <div>
         <div class="brand">⚡ pocket<b>dev</b> Super-Admin Console</div>
-        <div style="font-size:.78rem;color:var(--muted);">Default Model: <strong style="color:var(--teal)">gemini-4.0-hydrogen</strong> · Unindexed Private Panel</div>
+        <div style="font-size:.78rem;color:var(--muted);">Default Model: <strong id="hdrDefaultModel" style="color:var(--teal)">gemini-4.0-hydrogen</strong> · Unindexed Private Panel</div>
       </div>
       <div class="row">
         <button class="teal" onclick="loadAnalytics()">↻ Refresh Data</button>
@@ -96,6 +96,45 @@
       <div class="kpi"><small>Play IAP Top-Ups</small><div class="val" id="kPlay">$0.00</div></div>
       <div class="kpi"><small>Polar.sh Top-Ups</small><div class="val" id="kPolar">$0.00</div></div>
       <div class="kpi"><small>Manual Bank Credits</small><div class="val" id="kBank">$0.00</div></div>
+    </div>
+
+    <!-- AI Providers & Multi-Model Manager -->
+    <div class="panel">
+      <h3>
+        <span>🤖 AI Providers &amp; Default Model Manager (Users Dropdown Sync)</span>
+        <span style="font-size:.76rem;color:var(--muted);font-weight:500;">Active models appear in Android App, Desktop Studio &amp; iOS PWA dropdowns</span>
+      </h3>
+      <div class="row" style="margin-bottom:10px;">
+        <select id="aiProvider" style="flex:1;min-width:170px" onchange="onProviderPreset()">
+          <option value="gemini">Google Gemini (Pool Keys)</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI (ChatGPT)</option>
+          <option value="xai">xAI (Grok)</option>
+          <option value="muse">Muse AI</option>
+          <option value="openai_compatible">Custom OpenAI-Compatible</option>
+        </select>
+        <input id="aiModelId" placeholder="Model ID (e.g. claude-sonnet-4-20250514, gpt-4o, grok-3)" style="flex:1.4;min-width:210px" />
+        <input id="aiModelLabel" placeholder="Display Name (e.g. Claude Sonnet 4)" style="flex:1.2;min-width:180px" />
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="aiApiKey" type="password" placeholder="Provider API Key (required for Claude/ChatGPT/Grok/Muse; leave blank to keep existing)" style="flex:1.5;min-width:240px" />
+        <input id="aiBaseUrl" placeholder="API Endpoint URL (auto-filled per provider)" style="flex:1.5;min-width:240px" />
+      </div>
+      <div class="row" style="margin-bottom:12px;">
+        <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);">
+          <input type="checkbox" id="aiEnabled" checked style="width:auto" /> Enable for Users
+        </label>
+        <label style="margin:0 0 0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--orange);">
+          <input type="checkbox" id="aiSetDefault" style="width:auto" /> Set as Global Default Model
+        </label>
+        <button style="margin-left:auto" onclick="saveAiModel()">💾 Save / Add AI Model</button>
+      </div>
+      <div class="tbl-wrap" style="max-height:240px;">
+        <table>
+          <thead><tr><th>Display Name</th><th>Model ID</th><th>Provider</th><th>API Key</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="aiModelRows"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -231,6 +270,8 @@
     function showConsole() {
       document.getElementById("loginWrap").style.display = "none";
       document.getElementById("appShell").style.display = "block";
+      onProviderPreset();
+      loadAiModels();
       applyPreset("today", document.querySelector(".preset-btn"));
     }
 
@@ -394,6 +435,86 @@
       else toast("Saved: " + (d.email || "Success"));
       return d;
     }
+
+    const PROVIDER_PRESETS = {
+      gemini: { id: "gemini-4.0-hydrogen", label: "Gemini 4.0 Hydrogen", url: "" },
+      anthropic: { id: "claude-sonnet-4-20250514", label: "Claude Sonnet 4", url: "https://api.anthropic.com/v1/messages" },
+      openai: { id: "gpt-4o", label: "ChatGPT (GPT-4o)", url: "https://api.openai.com/v1/chat/completions" },
+      xai: { id: "grok-3", label: "Grok 3 (xAI)", url: "https://api.x.ai/v1/chat/completions" },
+      muse: { id: "muse-1.0", label: "Muse AI", url: "https://api.openai.com/v1/chat/completions" },
+      openai_compatible: { id: "", label: "", url: "" },
+    };
+
+    window.onProviderPreset = () => {
+      const p = document.getElementById("aiProvider").value;
+      const pre = PROVIDER_PRESETS[p] || {};
+      document.getElementById("aiModelId").value = pre.id || "";
+      document.getElementById("aiModelLabel").value = pre.label || "";
+      document.getElementById("aiBaseUrl").value = pre.url || "";
+    };
+
+    window.loadAiModels = async () => {
+      if (!adminPass) return;
+      try {
+        const res = await fetch(BACKEND + "/admin/aiModels", { headers: { "x-admin-password": adminPass } });
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById("hdrDefaultModel").textContent = d.defaultModelId || "gemini-4.0-hydrogen";
+        document.getElementById("aiModelRows").innerHTML = (d.models || []).map(m => {
+          const isDef = m.id === d.defaultModelId;
+          return `<tr>
+            <td><strong>${esc(m.label)}</strong> ${isDef ? '<span class="badge b-ok">DEFAULT</span>' : ''}</td>
+            <td><code>${esc(m.id)}</code></td>
+            <td><span class="badge b-polar">${esc(m.provider)}</span></td>
+            <td>${m.hasKey ? esc(m.maskedKey) : (m.provider === 'gemini' ? '<span style="color:var(--muted)">Pool Keys</span>' : '<span style="color:#fca5a5">Missing Key</span>')}</td>
+            <td>${m.enabled ? '<span class="badge b-ok">Active</span>' : '<span class="badge b-off">Hidden</span>'}</td>
+            <td style="white-space:nowrap">
+              ${!isDef ? `<button class="sm" onclick="toggleAiModel('${esc(m.id)}', true, true)">Make Default</button>` : ''}
+              <button class="sm ${m.enabled ? 'danger' : 'green'}" onclick="toggleAiModel('${esc(m.id)}', ${!m.enabled}, false)">${m.enabled ? 'Disable' : 'Enable'}</button>
+              <button class="sm teal" onclick="editAiRow('${esc(m.id)}','${esc(m.label)}','${esc(m.provider)}','${esc(m.baseUrl)}',${m.enabled})">Edit</button>
+              <button class="sm danger" onclick="deleteAiModel('${esc(m.id)}')">Del</button>
+            </td>
+          </tr>`;
+        }).join("");
+      } catch (e) { toast("Model load error: " + e.message); }
+    };
+
+    window.editAiRow = (id, label, provider, baseUrl, enabled) => {
+      document.getElementById("aiProvider").value = provider || "gemini";
+      document.getElementById("aiModelId").value = id;
+      document.getElementById("aiModelLabel").value = label;
+      document.getElementById("aiBaseUrl").value = baseUrl || "";
+      document.getElementById("aiApiKey").value = "";
+      document.getElementById("aiEnabled").checked = Boolean(enabled);
+      toast("Loaded " + label + " into editor");
+    };
+
+    window.saveAiModel = async () => {
+      const payload = {
+        provider: document.getElementById("aiProvider").value,
+        id: document.getElementById("aiModelId").value.trim(),
+        label: document.getElementById("aiModelLabel").value.trim(),
+        apiKey: document.getElementById("aiApiKey").value.trim(),
+        baseUrl: document.getElementById("aiBaseUrl").value.trim(),
+        enabled: document.getElementById("aiEnabled").checked,
+        setAsDefault: document.getElementById("aiSetDefault").checked,
+      };
+      if (!payload.id) { toast("Enter Model ID"); return; }
+      await postAdmin("/admin/aiModels/save", payload);
+      document.getElementById("aiApiKey").value = "";
+      loadAiModels();
+    };
+
+    window.toggleAiModel = async (id, enabled, setAsDefault) => {
+      await postAdmin("/admin/aiModels/toggle", { id, enabled, setAsDefault });
+      loadAiModels();
+    };
+
+    window.deleteAiModel = async (id) => {
+      if (!confirm("Delete model " + id + "?")) return;
+      await postAdmin("/admin/aiModels/delete", { id });
+      loadAiModels();
+    };
 
     if (adminPass) showConsole();
   </script>
