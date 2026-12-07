@@ -163,7 +163,7 @@ const HTML_UI = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>PocketDev Desktop — Antigravity Agentic AI IDE</title>
+<title>PocketDev Desktop IDE — Agentic AI Studio</title>
 <style>
   :root{--bg:#13151b;--panel:#181b22;--panel2:#1e222b;--line:rgba(255,255,255,.09);--orange:#f25c05;--teal:#1abec2;--text:#f3f4f6;--muted:#9ca3af}
   *{box-sizing:border-box}
@@ -268,7 +268,7 @@ const HTML_UI = `<!DOCTYPE html>
         <button class="teal sm" onclick="clearThread()">+ New</button>
       </div>
     </div>
-    <div class="scroll" id="chatOut"><div class="msg-ai">⚡ <strong>PocketDev Antigravity IDE Ready!</strong><br/>1. Click <strong>Proceed with Google</strong> at top-right to sync your balance &amp; active AI models.<br/>2. Click <strong>Browse…</strong> to open any folder on your PC/Mac/Linux.<br/>3. Ask PocketDev AI to create folders, write/edit code, or run terminal commands — with full <strong>Yes / Always Allow / Other (Note)</strong> control.</div></div>
+    <div class="scroll" id="chatOut"><div class="msg-ai">⚡ <strong>PocketDev Desktop IDE Ready!</strong><br/>1. Click <strong>Proceed with Google</strong> at top-right to sync your balance &amp; active AI models.<br/>2. Click <strong>Browse…</strong> to open any folder on your PC/Mac/Linux.<br/>3. Ask PocketDev AI to create folders, write/edit code, or run terminal commands — with full <strong>Yes / Always Allow / Other (Note)</strong> control.</div></div>
     <div style="padding:10px;border-top:1px solid var(--line)">
       <textarea id="promptBox" rows="3" placeholder="Ask anything, create folders/files, edit code, or run commands (Enter to send)…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAgent();}"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px">
@@ -553,7 +553,7 @@ const HTML_UI = `<!DOCTYPE html>
   }
 
   function showHelpModal(){
-    alert("PocketDev Antigravity IDE v${APP_VERSION}\\nActive AI Model: " + currentModel + "\\nLast Sync: " + lastUpdated + "\\nOS: Windows / macOS / Linux");
+    alert("PocketDev Desktop IDE v${APP_VERSION}\\nActive AI Model: " + currentModel + "\\nLast Sync: " + lastUpdated + "\\nOS: Windows / macOS / Linux");
   }
 
   // Draggable split-pane resizers
@@ -789,6 +789,6 @@ server.on("error", (err) => {
 
 server.listen(PORT, "127.0.0.1", () => {
   const url = `http://127.0.0.1:${PORT}`;
-  console.log(`PocketDev Antigravity IDE v${APP_VERSION} running at ${url}`);
+  console.log(`PocketDev Desktop IDE v${APP_VERSION} running at ${url}`);
   launchIdeWindow(url);
 });
