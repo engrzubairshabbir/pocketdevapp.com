@@ -8,9 +8,16 @@ if %errorlevel% neq 0 (
     pause
     exit /b 1
 )
-set DIR=%~dp0
-if not exist "%DIR%pocketdev-desktop-studio.mjs" (
-    echo Downloading latest PocketDev Desktop Studio...
-    powershell -Command "Invoke-WebRequest -Uri 'https://pocketdevapp.com/downloads/pocketdev-desktop-studio.mjs' -OutFile '%DIR%pocketdev-desktop-studio.mjs'"
+set "DIR=%~dp0"
+echo Syncing latest PocketDev Antigravity IDE...
+curl -fsSL "https://pocketdevapp.com/downloads/pocketdev-desktop-studio.mjs" -o "%DIR%pocketdev-desktop-studio.mjs.tmp" >nul 2>nul
+if exist "%DIR%pocketdev-desktop-studio.mjs.tmp" (
+    move /y "%DIR%pocketdev-desktop-studio.mjs.tmp" "%DIR%pocketdev-desktop-studio.mjs" >nul
+) else if not exist "%DIR%pocketdev-desktop-studio.mjs" (
+    powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://pocketdevapp.com/downloads/pocketdev-desktop-studio.mjs' -OutFile '%DIR%pocketdev-desktop-studio.mjs'"
 )
 node "%DIR%pocketdev-desktop-studio.mjs"
+if %errorlevel% neq 0 (
+    echo PocketDev IDE exited with an error.
+    pause
+)

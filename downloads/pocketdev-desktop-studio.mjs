@@ -11,7 +11,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { exec } from "node:child_process";
+import { exec, spawn } from "node:child_process";
 
 const PORT = 4890;
 const APP_VERSION = "25.3.6";
@@ -752,13 +752,43 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404); res.end();
 });
 
+function launchIdeWindow(url) {
+  if (process.platform === "win32") {
+    const candidates = [
+      process.env["ProgramFiles"] + "\\Google\\Chrome\\Application\\chrome.exe",
+      process.env["ProgramFiles(x86)"] + "\\Google\\Chrome\\Application\\chrome.exe",
+      process.env["LocalAppData"] + "\\Google\\Chrome\\Application\\chrome.exe",
+      process.env["ProgramFiles(x86)"] + "\\Microsoft\\Edge\\Application\\msedge.exe",
+      process.env["ProgramFiles"] + "\\Microsoft\\Edge\\Application\\msedge.exe",
+    ];
+    const exe = candidates.find(p => p && fs.existsSync(p));
+    if (exe) {
+      const child = spawn(exe, [`--app=${url}`], { detached: true, stdio: "ignore" });
+      child.unref();
+      return;
+    }
+    exec(`cmd /c start "" "${url}"`);
+    return;
+  }
+  if (process.platform === "darwin") {
+    exec(`open -a "Google Chrome" --args --app=${url} || open "${url}"`);
+    return;
+  }
+  exec(`xdg-open "${url}"`);
+}
+
+server.on("error", (err) => {
+  const url = `http://127.0.0.1:${PORT}`;
+  if (err && err.code === "EADDRINUSE") {
+    console.log(`PocketDev IDE is already running at ${url} — opening window...`);
+    launchIdeWindow(url);
+  } else {
+    console.error("Server error:", err);
+  }
+});
+
 server.listen(PORT, "127.0.0.1", () => {
   const url = `http://127.0.0.1:${PORT}`;
   console.log(`PocketDev Antigravity IDE v${APP_VERSION} running at ${url}`);
-  const opener = process.platform === "win32"
-    ? `start msedge --app=${url} || start chrome --app=${url} || start ${url}`
-    : process.platform === "darwin"
-    ? `open -a "Google Chrome" --args --app=${url} || open ${url}`
-    : `xdg-open ${url}`;
-  exec(opener);
+  launchIdeWindow(url);
 });
