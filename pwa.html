@@ -163,9 +163,9 @@
         <div id="walletBalMain" style="font-size:2.1rem;font-weight:900;color:var(--orange);margin:4px 0;">$0.00</div>
         <p style="font-size:.8rem;color:#9CA3AF;margin:0 0 12px;">Use the same Google email at Polar checkout — your balance syncs automatically across iPhone, Android, Web &amp; Desktop.</p>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <a href="https://buy.polar.sh/polar_cl_JXEXL1QWWQxybHn0MGNqyqxt8SwLAFFVFuwmX2AlZox" target="_blank"><button class="btn btn-teal">Top Up $5 Starter Pack (Polar)</button></a>
-          <a href="https://buy.polar.sh/polar_cl_wM4BTtvPRKa1cBzp2sofTYFZ6v6DBHKJ7CeJC3HXNSb" target="_blank"><button class="btn btn-orange">🔥 Top Up $25 Builder Pack (Polar)</button></a>
-          <a href="https://buy.polar.sh/polar_cl_sgLOj1W0MHrS8M8Z1WjXIDxRumMSb3il8gJuE0lmw7R" target="_blank"><button class="btn btn-teal">Top Up $39 Power Studio (Polar)</button></a>
+          <a href="https://buy.polar.sh/polar_cl_JXEXL1QWWQxybHn0MGNqyqxt8SwLAFFVFuwmX2AlZox" data-polar-checkout data-polar-checkout-theme="dark"><button type="button" class="btn btn-teal">Top Up $5 Starter Pack (Polar)</button></a>
+          <a href="https://buy.polar.sh/polar_cl_wM4BTtvPRKa1cBzp2sofTYFZ6v6DBHKJ7CeJC3HXNSb" data-polar-checkout data-polar-checkout-theme="dark"><button type="button" class="btn btn-orange">🔥 Top Up $25 Builder Pack (Polar)</button></a>
+          <a href="https://buy.polar.sh/polar_cl_sgLOj1W0MHrS8M8Z1WjXIDxRumMSb3il8gJuE0lmw7R" data-polar-checkout data-polar-checkout-theme="dark"><button type="button" class="btn btn-teal">Top Up $39 Power Studio (Polar)</button></a>
         </div>
       </div>
       <div class="card">
@@ -381,6 +381,15 @@
         }
       } catch (_) {}
     })();
+    (function handlePwaPolarReturn(){
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('polar_success') === '1' || p.get('checkout_id')) {
+        switchTab('wallet');
+        alert('✅ Payment successful! Your synced wallet balance will update momentarily.');
+        try { window.history.replaceState({}, document.title, window.location.pathname); } catch (_) {}
+      }
+    })();
   </script>
+  <script defer data-auto-init src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@latest/dist/embed.global.js"></script>
 </body>
 </html>

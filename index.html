@@ -646,19 +646,19 @@
         <span style="color:var(--teal);font-weight:800;font-size:0.78rem;">STARTER PACK</span>
         <div style="font-size:2rem;font-weight:900;color:var(--orange);margin:6px 0;">$5</div>
         <p style="color:var(--text-muted);font-size:0.86rem;">Ideal for trying Desktop Agentic AI, code builds &amp; HD artwork.</p>
-        <a href="https://buy.polar.sh/polar_cl_JXEXL1QWWQxybHn0MGNqyqxt8SwLAFFVFuwmX2AlZox" target="_blank" rel="noopener" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $5</a>
+        <a href="https://buy.polar.sh/polar_cl_JXEXL1QWWQxybHn0MGNqyqxt8SwLAFFVFuwmX2AlZox" data-polar-checkout data-polar-checkout-theme="dark" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $5</a>
       </div>
       <div class="pd-card" style="border-color:var(--orange);">
         <span style="color:var(--orange);font-weight:800;font-size:0.78rem;">MOST POPULAR • BUILDER</span>
         <div style="font-size:2rem;font-weight:900;color:#fff;margin:6px 0;">$25</div>
         <p style="color:var(--text-muted);font-size:0.86rem;">Full projects, APK builds, local folder edits &amp; Veo clips across devices.</p>
-        <a href="https://buy.polar.sh/polar_cl_wM4BTtvPRKa1cBzp2sofTYFZ6v6DBHKJ7CeJC3HXNSb" target="_blank" rel="noopener" class="pd-btn pd-btn-orange" style="width:100%;" onclick="playFidoFeedback('confirm')">Top Up $25</a>
+        <a href="https://buy.polar.sh/polar_cl_wM4BTtvPRKa1cBzp2sofTYFZ6v6DBHKJ7CeJC3HXNSb" data-polar-checkout data-polar-checkout-theme="dark" class="pd-btn pd-btn-orange" style="width:100%;" onclick="playFidoFeedback('confirm')">Top Up $25</a>
       </div>
       <div class="pd-card">
         <span style="color:var(--teal);font-weight:800;font-size:0.78rem;">POWER STUDIO</span>
         <div style="font-size:2rem;font-weight:900;color:var(--orange);margin:6px 0;">$39</div>
         <p style="color:var(--text-muted);font-size:0.86rem;">Heavy daily coding, multi-file refactors &amp; priority cloud failover.</p>
-        <a href="https://buy.polar.sh/polar_cl_sgLOj1W0MHrS8M8Z1WjXIDxRumMSb3il8gJuE0lmw7R" target="_blank" rel="noopener" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $39</a>
+        <a href="https://buy.polar.sh/polar_cl_sgLOj1W0MHrS8M8Z1WjXIDxRumMSb3il8gJuE0lmw7R" data-polar-checkout data-polar-checkout-theme="dark" class="pd-btn pd-btn-teal" style="width:100%;" onclick="playFidoFeedback('click')">Top Up $39</a>
       </div>
     </div>
   </section>
@@ -824,6 +824,17 @@
       }
       frame();
     })();
+
+    (function handlePolarReturn() {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("polar_success") === "1" || p.get("checkout_id")) {
+        if (typeof showToast === "function") {
+          showToast("✅ Payment successful! Syncing your PocketDev wallet balance…", "success");
+        }
+        try { window.history.replaceState({}, document.title, window.location.pathname + "#polar"); } catch (_) {}
+      }
+    })();
   </script>
+  <script defer data-auto-init src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@latest/dist/embed.global.js"></script>
 </body>
 </html>
